@@ -24,7 +24,7 @@ export const BentoCard = component$<Props>(({ class: cls, label, id }) => (
   <section
     id={id}
     class={[
-      "glass frame group/card rounded-card relative isolate flex flex-col overflow-hidden p-5",
+      "glass frame group/card rounded-card relative isolate overflow-hidden p-5",
       "transition-shadow duration-500 hover:shadow-[0_32px_90px_-30px_rgba(31,45,72,0.42)] motion-reduce:transition-none",
       cls,
     ]}

@@ -31,7 +31,7 @@ export const Clock = component$<Props>(({ timeZone, location }) => {
   });
 
   return (
-    <div class="flex min-h-0 flex-1 flex-col justify-between">
+    <div class="flex h-full flex-col justify-between">
       <div class="text-ink/65 flex items-center gap-2 text-sm font-medium">
         <span class="relative flex size-2">
           <span class="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:animate-none" />
