@@ -76,3 +76,7 @@ export type Partie = {
   message: string;
 };
 
+const idx = (r: number, c: number) => r * TAILLE + c;
+const dansLePlateau = (r: number, c: number) =>
+  r >= 0 && r < TAILLE && c >= 0 && c < TAILLE;
+
