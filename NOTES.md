@@ -150,3 +150,19 @@ installé ; voir `tests/README.md` pour la commande (esbuild + node).
 
 ## Performance — ce qui est déjà fait, et pourquoi
 
+- **Les deux scènes 3D se chargent au repos** (`requestIdleCallback`, repli
+  `setTimeout`). Sans ça, three.js partait AVANT le premier rendu : mesuré à
+  184 ms contre 272 ms pour le FCP, parce que la carte « Hors écran » est
+  au-dessus de la ligne de flottaison en 1440×900. Après report : 327 ms
+  contre 324 ms. Les deux annulent leur report au `cleanup`.
+- **Garde `navigator.connection`** sur les deux : en `saveData` ou en 2G, on
+  ne télécharge pas les `.glb` du tout. Les auras CSS restent, rien ne casse.
+- **`matrix-dots` reste en JPEG, exprès.** C'est un motif de points à haute
+  fréquence : en webp q82 il passe de 325 à 346 Ko. Les quatre autres visuels
+  de `public/widgets` y gagnent (592 → 474 Ko au total), eux sont en webp.
+  Les `.jpg` d'origine sont gardés sur le disque, il n'y a pas de Git.
+- Les boucles qui tournent en continu sont déjà bridées : `ascii-background`
+  à ~11 i/s et en redessin partiel, `car-model` à 30 i/s avec arrêt sur
+  `document.hidden`, `pixel-bloom` et `ascii-word` coupés hors écran.
+  Inutile d'y revenir.
+
