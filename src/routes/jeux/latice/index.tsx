@@ -95,3 +95,46 @@ function positionRack(
   return { x: GAUCHE, y: 0, rot: -90 };
 }
 
+/**
+ * Enchaîne les tours de l'IA en fonction de module (pas en QRL `$()`) pour
+ * pouvoir s'appeler récursivement sans déclencher de TDZ côté optimiseur Qwik.
+ */
+function executerTourIA(
+  etat: { p: Partie | null },
+  ecran: Signal<Ecran>,
+  sessionId: Signal<number>,
+  sid: number,
+) {
+  const p = etat.p;
+  if (!p || p.terminee || sessionId.value !== sid) return;
+  if (!p.joueurs[p.tourDe]?.ia) return;
+
+  window.setTimeout(() => {
+    const jeu = etat.p;
+    if (!jeu || jeu.terminee || sessionId.value !== sid) return;
+    if (!jeu.joueurs[jeu.tourDe]?.ia) return;
+
+    const c = coupIA(jeu);
+    if (c) poser(jeu, c.r, c.c, c.tuile);
+    else if (!jeu.aJoue) echangerRack(jeu);
+
+    if (jeu.terminee) {
+      ecran.value = "win";
+      return;
+    }
+
+    window.setTimeout(() => {
+      const jeu2 = etat.p;
+      if (!jeu2 || jeu2.terminee || sessionId.value !== sid) return;
+      finDeTour(jeu2);
+      if (jeu2.terminee) {
+        ecran.value = "win";
+        return;
+      }
+      if (jeu2.joueurs[jeu2.tourDe]?.ia) {
+        executerTourIA(etat, ecran, sessionId, sid);
+      }
+    }, 650);
+  }, 750);
+}
+
