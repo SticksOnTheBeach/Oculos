@@ -30,3 +30,9 @@ export function contexte(): AudioContext | null {
   return ctx;
 }
 
+/** Le nœud où brancher une source pour qu'elle soit analysée. */
+export function entree(): AudioNode | null {
+  contexte();
+  return analyseur;
+}
+
