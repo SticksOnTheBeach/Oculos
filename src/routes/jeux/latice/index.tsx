@@ -1363,3 +1363,13 @@ export default component$(() => {
   );
 });
 
+export const head: DocumentHead = {
+  title: "Latice — jouer en ligne",
+  meta: [
+    {
+      name: "description",
+      content:
+        "Le jeu de plateau Latice développé en SAÉ à l'IUT du Limousin, fidèle à sa version JavaFX (menus, 2 à 4 joueurs, racks rotatifs, glisser-déposer et boutique d'actions).",
+    },
+  ],
+};
