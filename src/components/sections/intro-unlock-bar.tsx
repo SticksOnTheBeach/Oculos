@@ -6,7 +6,7 @@ import {
 } from "@builder.io/qwik";
 
 type Props = {
-  /** `true` pendant le glissement vers le hub : la barre sort avec l'intro. */
+  /** `true` pendant le glissement vers le hub : la barre monte avec l'intro. */
   glissement: boolean;
   /** Déclenché au glisser vers le haut ou au clic sur la barre. */
   onEntrer$: QRL<() => void>;
@@ -127,8 +127,8 @@ export const IntroUnlockBar = component$<Props>(({ glissement, onEntrer$ }) => {
       class={[
         "pointer-events-none fixed inset-x-0 bottom-0 z-[45] flex justify-center transition-[transform,opacity] duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
         glissement
-          ? "-translate-x-[100vw] opacity-0"
-          : "translate-x-0 opacity-100",
+          ? "-translate-y-[100vh] opacity-0"
+          : "translate-y-0 opacity-100",
       ]}
     >
       <div
