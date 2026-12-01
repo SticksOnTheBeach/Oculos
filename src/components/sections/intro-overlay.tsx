@@ -156,7 +156,7 @@ export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
 
   return (
     <>
-      {/* Fond noir cosmique + nébuleuses colorées + étoiles ASCII (derrière la voiture z-[41]) */}
+      {/* Fond noir cosmique + nébuleuses colorées (derrière la voiture z-[41]) */}
       <div
         aria-hidden="true"
         class={[
@@ -178,8 +178,21 @@ export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
           class="drift absolute bottom-[12%] left-[12%] size-[36rem] rounded-full bg-[radial-gradient(circle,rgba(17,199,168,0.28),transparent_68%)] blur-[90px]"
           style={{ animationDelay: "-5s" }}
         />
+      </div>
 
-        {/* Champ d'étoiles ASCII colorées */}
+      {/* Filtre verre fumé / flou juste AU-DESSUS de la 3D (z-[42]) + étoiles ASCII nettes */}
+      <div
+        aria-hidden="true"
+        class={[
+          "pointer-events-none fixed inset-0 z-[42] overflow-hidden backdrop-blur-[9px] backdrop-saturate-150 transition-transform duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          glissement ? "-translate-x-full" : "translate-x-0",
+        ]}
+      >
+        {/* Voile sombre semi-transparent + vignettage doux pour fondre la silhouette 3D */}
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(4,6,11,0.28),rgba(4,6,11,0.72)_72%)]" />
+        {/* Grain discret façon film */}
+        <div class="grain absolute inset-0 opacity-[0.18] mix-blend-overlay" />
+        {/* Étoiles ASCII colorées bien nettes par-dessus le voile flouté */}
         <canvas ref={canvasRef} class="absolute inset-0 h-full w-full" />
       </div>
 

@@ -133,9 +133,9 @@ export default component$(() => {
         aria-hidden={phaseIntro.value === "intro"}
         class={[
           phaseIntro.value === "intro"
-            ? "pointer-events-none fixed inset-0 z-[42] translate-x-full overflow-hidden"
+            ? "pointer-events-none fixed inset-0 z-[43] translate-x-full overflow-hidden"
             : phaseIntro.value === "glissement"
-              ? "pointer-events-none fixed inset-0 z-[42] translate-x-0 overflow-hidden transition-transform duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              ? "pointer-events-none fixed inset-0 z-[43] translate-x-0 overflow-hidden transition-transform duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
               : "",
         ]}
       >
