@@ -18,6 +18,12 @@ type Props = {
    * bouillie, et tout le cachet disparaît.
    */
   pixelise?: boolean;
+  /** Décalage vertical du pivot (0,42 par défaut pour laisser la place au texte du drone ; 0 pour centrer). */
+  decalageY?: number;
+  /** Flou léger sur le canvas (activé par défaut hors mode pixelisé). */
+  flou?: boolean;
+  /** Taille normalisée de la plus grande dimension du modèle (défaut 1,75). */
+  echelle?: number;
 };
 
 /**
@@ -37,7 +43,11 @@ export const Model3D = component$<Props>(
     coeur = "255,206,150",
     attente = "chargement du modèle…",
     pixelise = false,
+    decalageY = 0.42,
+    flou,
+    echelle = 1.75,
   }) => {
+    const avecFlou = flou ?? !pixelise;
     const host = useSignal<HTMLDivElement>();
     /**
      * Le message d'attente est retiré du DOM à la main plutôt que via un signal :
@@ -119,7 +129,7 @@ export const Model3D = component$<Props>(
           scene.add(key, fill);
 
           /** Décalage vertical du modèle, en unités monde. */
-          const BASE_Y = 0.42;
+          const BASE_Y = decalageY;
 
           const pivot = new THREE.Group();
           scene.add(pivot);
@@ -153,7 +163,7 @@ export const Model3D = component$<Props>(
               const { scale, position } = calculerCadrage(
                 box.min,
                 box.max,
-                1.75,
+                echelle,
               );
               model.scale.setScalar(scale);
               model.position.set(position.x, position.y, position.z);
@@ -297,14 +307,19 @@ export const Model3D = component$<Props>(
           class="absolute inset-x-16 bottom-12 h-10 rounded-[50%] bg-[radial-gradient(ellipse,rgba(16,26,46,0.32),transparent_72%)] blur-[18px]"
         />
 
-        {/* Flou léger sur le modèle lui-même : il le fait appartenir à l'aura au
-          lieu de se découper dessus. Au-delà de ~2px le modèle devient une
-          bouillie — c'est le seul réglage à toucher. */}
-        <div ref={host} class="h-full w-full blur-[1.5px]" />
+        {/* Flou léger sur le modèle lui-même hors mode pixelisé : un modèle
+          Minecraft doit garder ses arêtes 16×16 bien nettes. */}
+        <div
+          ref={host}
+          class={["h-full w-full", avecFlou ? "blur-[1.5px]" : ""]}
+        />
 
         <p
           ref={hint}
-          class="text-ink/45 absolute inset-x-0 bottom-28 text-center font-mono text-[11px]"
+          class={[
+            "text-ink/45 absolute inset-x-0 text-center font-mono text-[11px]",
+            decalageY === 0 ? "bottom-5" : "bottom-28",
+          ]}
         >
           {attente}
         </p>
