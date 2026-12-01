@@ -69,3 +69,5 @@ arrondis, il n'y a rien à masquer en plus.
   Si un utilitaire maison utilise aussi `::after` avec un `inset`, le badge
   devient un aplat rouge plein écran. D'où `frame` qui utilise `::before`.
 
+### 5. La page est un hub, pas une pile de sections
+
