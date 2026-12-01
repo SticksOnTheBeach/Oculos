@@ -24,3 +24,10 @@ export type TypeCase = "SUN" | "MOON" | "NORMAL";
 
 export const TAILLE = 9;
 
+/** Les 16 cases soleil de `Board.createGameBoard()`, plus la lune au centre. */
+const SOLEILS: [number, number][] = [
+  [0, 0], [1, 1], [2, 2], [0, 4], [0, 8], [1, 7], [2, 6], [4, 8],
+  [8, 8], [7, 7], [6, 6], [8, 4], [8, 0], [7, 1], [6, 2], [4, 0],
+];
+const LUNE: [number, number] = [4, 4];
+
