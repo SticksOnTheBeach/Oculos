@@ -305,3 +305,8 @@
   }
 }
 
+.nav-bubble {
+  transform-origin: center;
+  will-change: transform;
+}
+
