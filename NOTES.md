@@ -181,3 +181,19 @@ installé ; voir `tests/README.md` pour la commande (esbuild + node).
 
 ## Restes à faire
 
+- `url` vide pour Auris, SAOE et Side Notch dans `src/data/projects.ts` :
+  l'animation de lancement n'a nulle part où aller pour eux.
+- `src/components/widgets/drone-wireframe.tsx` n'est plus utilisé (remplacé par
+  `drone-model.tsx`). Pas supprimé : le projet n'est pas sous Git.
+- `src/data/stack.ts` n'est pas formaté (préexistant, jamais touché).
+- La bascule de la mosaïque fait pixels ⇄ nébuleuse, faute d'images fournies.
+- Auris et SAOE n'ont pas de capture : l'accordéon retombe sur sa fiche
+  "terminal". Les captures de MAM, Latice et Side Notch sont recadrées depuis
+  `les attendus/projet` (sharp, 1280×800, webp q82).
+- `domains[].items` dans `src/data/projects.ts` n'est plus affiché : le
+  panneau qui s'ouvrait au survol d'une tuile a été retiré. Les tuiles sont
+  désormais décoratives. Les données restent en place, à recaser.
+- L'heure est volontairement à trois endroits : la tuile `Clock`, l'heure
+  verticale de la mosaïque (`MosaicTime`) et le bandeau de bas d'écran
+  (`StatusBar`). C'est un choix, pas un oubli.
+- Pas de dépôt Git. Sauvegardes : `~/Downloads/portfolio3-backup-*.tar.gz`.
