@@ -166,3 +166,5 @@ installé ; voir `tests/README.md` pour la commande (esbuild + node).
   `document.hidden`, `pixel-bloom` et `ascii-word` coupés hors écran.
   Inutile d'y revenir.
 
+### Pistes non prises
+
