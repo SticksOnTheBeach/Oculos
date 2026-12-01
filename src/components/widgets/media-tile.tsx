@@ -10,3 +10,11 @@ type ImageProps = {
   tag?: string;
 };
 
+type VideoProps = {
+  kind: "video";
+  src: string;
+  label: string;
+  /** Petite étiquette discrète en coin (style mono du site) */
+  tag?: string;
+};
+
