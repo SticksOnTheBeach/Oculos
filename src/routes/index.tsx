@@ -264,7 +264,7 @@ export default component$(() => {
                   vide (voir DOMAIN_CORNERS). En dessous de `lg` la grille
                   change de forme, donc on garde un écart et des tuiles
                   entièrement arrondies — sinon les jointures sont fausses. */}
-              <div class="relative grid gap-2 p-2 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-[17rem_17rem] lg:gap-0 lg:px-9 lg:py-3">
+              <div class="relative grid gap-2 p-2 sm:grid-cols-2 lg:grid-cols-4 lg:grid-rows-[17rem_17rem] lg:gap-0 lg:pl-9">
                 {domains.map((d) => (
                   <DomainCard
                     key={d.id}
