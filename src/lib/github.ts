@@ -14,3 +14,6 @@ export type GithubStats = {
   source: "graphql" | "rest" | "none";
 };
 
+const TTL = 60 * 60 * 1000; // 1 h
+let cache: { at: number; data: GithubStats } | null = null;
+
