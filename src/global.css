@@ -419,3 +419,19 @@
   transform: translate(1px, 1px);
 }
 
+.latice-btn-setup {
+  font-family: "Courier New", var(--font-mono), monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1a2e35;
+  background-color: #a8d8a8;
+  border: 3px solid transparent;
+  border-radius: 0;
+  padding: 10px 30px;
+  min-width: 160px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
