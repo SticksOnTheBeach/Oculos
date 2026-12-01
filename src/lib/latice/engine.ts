@@ -228,3 +228,30 @@ function terminer(p: Partie, raison: string) {
   p.message = raison;
 }
 
+/**
+ * `GameController.playTile()` + `TileController.placeTile()`.
+ * Renvoie les points marqués, ou null si le coup est refusé.
+ */
+export function poser(p: Partie, r: number, c: number, tuile: Tuile): number | null {
+  if (p.terminee || p.aJoue) return null;
+  const joueur = p.joueurs[p.tourDe];
+  const i = joueur.rack.findIndex((t) => memeTuile(t, tuile));
+  if (i === -1) return null;
+  if (!coupValide(p, r, c, tuile)) return null;
+
+  const gagnes = points(p, r, c, tuile);
+  p.plateau[idx(r, c)] = tuile;
+  joueur.rack.splice(i, 1);
+  recharger(joueur);
+  joueur.score += gagnes;
+  p.aJoue = true;
+  p.message =
+    gagnes > 0 ? `${joueur.nom} marque ${gagnes} point${gagnes > 1 ? "s" : ""}.` : "";
+
+  // `Referee.winingConditionEmpty()`
+  if (joueur.rack.length === 0 && joueur.deck.length === 0) {
+    terminer(p, `${joueur.nom} a posé toutes ses tuiles.`);
+  }
+  return gagnes;
+}
+
