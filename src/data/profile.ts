@@ -7,3 +7,49 @@
  *  Les champs laissés vides ("") sont simplement masqués sur le site.
  */
 
+export const profile = {
+  name: "Mael",
+  handle: "SticksOnTheBeach",
+  role: "Étudiant développeur",
+  focus: "Réseaux · Sécurité · Systèmes",
+  tagline:
+    "Je construis des choses qui tournent pour de vrai : du badge RFID au serveur Rust, du drone FPV au navigateur.",
+
+  /** Mets ta photo dans /public (ex. public/me.jpg) puis écris "/me.jpg" ici. */
+  photo: "",
+
+  location: "Limoges, FR",
+  timeZone: "Europe/Paris",
+
+  /** TODO : à compléter, sinon le bouton Contact renvoie vers GitHub */
+  email: "",
+  linkedin: "",
+  /** Mets ton CV dans /public (ex. public/cv.pdf) puis écris "/cv.pdf" ici. */
+  cv: "",
+
+  github: "https://github.com/SticksOnTheBeach",
+
+  about: [
+    "Étudiant en 2e année de BUT Informatique à l'IUT du Limousin.",
+    "Je m'oriente vers les réseaux et la cybersécurité, avec l'objectif d'entrer en école d'ingénieur dans ce domaine après le BUT.",
+    "À côté, je monte mes propres drones FPV et j'y code des algorithmes embarqués. Ça me garde un pied dans l'électronique.",
+  ],
+
+  /** Carte « En ce moment » */
+  now: {
+    title: "Rust",
+    detail:
+      "Programmation système, sockets TCP/UDP, et le backend d'Auris en Axum + sqlx.",
+  },
+
+  /** Petites phrases du bloc « glitch » */
+  manifesto: [
+    "comprendre avant de copier",
+    "le code simple est souvent le bon",
+    "finir, puis améliorer",
+    "un réseau isolé est un réseau tranquille",
+    "chaque bug cache une leçon",
+    "mesurer avant d'optimiser",
+  ],
+};
+
