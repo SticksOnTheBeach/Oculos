@@ -32,3 +32,5 @@ Tout le texte est dans `src/data/`. Tu n'as pas besoin de toucher aux composants
 
 Sans token, la carte affiche seulement le nombre de dépôts publics, sur une grille vide.
 
+Pour avoir la vraie heatmap :
+
