@@ -1,4 +1,5 @@
 import { component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
+import { calculerCadrage } from "~/lib/model3d";
 
 type Props = {
   /** Chemin du .glb dans /public (ex. "/models/drone-fpv.glb") */
@@ -146,14 +147,16 @@ export const Model3D = component$<Props>(
               if (stop) return;
               model = gltf.scene;
 
-              // Recentrer et normaliser : on ne sait pas à quelle échelle ni
-              // autour de quel point le modèle a été exporté.
+              // Recentrer et normaliser : on multiplie le centre par l'échelle
+              // car Three.js applique `scale` avant `position` (`T * R * S`).
               const box = new THREE.Box3().setFromObject(model);
-              const size = box.getSize(new THREE.Vector3());
-              const center = box.getCenter(new THREE.Vector3());
-              const maxDim = Math.max(size.x, size.y, size.z) || 1;
-              model.position.sub(center);
-              model.scale.setScalar(1.75 / maxDim);
+              const { scale, position } = calculerCadrage(
+                box.min,
+                box.max,
+                1.75,
+              );
+              model.scale.setScalar(scale);
+              model.position.set(position.x, position.y, position.z);
 
               if (pixelise) {
                 model.traverse((o) => {
