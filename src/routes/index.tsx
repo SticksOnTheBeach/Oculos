@@ -215,7 +215,7 @@ export default component$(() => {
 
           <BentoCard
             label="Contrôles"
-            class="[--radius-card:32px] !p-3 md:col-span-3 lg:col-span-3"
+            class="!p-3 [--radius-card:32px] md:col-span-3 lg:col-span-3"
           >
             <IosSlidersWidget brightness={brightness} volume={volume} />
           </BentoCard>
