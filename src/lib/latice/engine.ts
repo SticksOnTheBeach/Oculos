@@ -213,3 +213,5 @@ export function nouvellePartie(
   );
 }
 
+// ── Déroulement d'un tour ──────────────────────────────────────────
+
