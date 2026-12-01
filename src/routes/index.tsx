@@ -67,7 +67,9 @@ const DOMAIN_POSITIONS: Record<string, string> = {
 const DOMAIN_CORNERS: Record<string, string> = {
   secu: "lg:rounded-br-none lg:rounded-bl-none",
   apps: "lg:rounded-tl-none lg:rounded-tr-none lg:rounded-br-none",
-  embarque: "lg:rounded-tl-none lg:rounded-bl-none",
+  embarque: "lg:rounded-tl-none lg:rounded-tr-none lg:rounded-bl-none",
+  systeme: "lg:rounded-bl-none lg:rounded-br-none",
+  web: "lg:rounded-tl-none",
 };
 
 /**
