@@ -14,3 +14,19 @@ let media: MediaElementAudioSourceNode | null = null;
 
 /** Moyenne glissante des basses, qui sert de référence pour détecter l'attaque. */
 let fond = 0;
+/** Le contexte partagé, créé au premier appel. `null` si Web Audio manque. */
+export function contexte(): AudioContext | null {
+  if (ctx) return ctx;
+  const Ctor = window.AudioContext;
+  if (!Ctor) return null;
+  ctx = new Ctor();
+  analyseur = ctx.createAnalyser();
+  // 1024 points : ~47 Hz par case à 48 kHz, assez fin pour isoler le grave
+  // sans payer une FFT inutilement large à chaque image.
+  analyseur.fftSize = 1024;
+  analyseur.smoothingTimeConstant = 0.55;
+  spectre = new Uint8Array(analyseur.frequencyBinCount);
+  analyseur.connect(ctx.destination);
+  return ctx;
+}
+
