@@ -52,7 +52,7 @@ export const HeroCard = component$(() => (
       </div>
     </div>
 
-    <div class="group relative w-full shrink-0 overflow-hidden rounded-2xl border border-white/70 bg-white/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_18px_44px_-20px_rgba(31,45,72,0.35)] backdrop-blur-md sm:w-52 lg:w-52 xl:w-56 dark:border-white/15 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_18px_44px_-20px_rgba(0,0,0,0.65)]">
+    <div class="group relative min-h-64 w-full shrink-0 overflow-hidden rounded-2xl border border-white/70 bg-white/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_18px_44px_-20px_rgba(31,45,72,0.35)] backdrop-blur-md sm:min-h-0 sm:w-52 lg:w-52 xl:w-56 dark:border-white/15 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_18px_44px_-20px_rgba(0,0,0,0.65)]">
       {profile.photo ? (
         <img
           src={profile.photo}
@@ -72,6 +72,8 @@ export const HeroCard = component$(() => (
           coeur="255,90,31"
           attente="chargement du temple…"
           pixelise
+          decalageY={0}
+          echelle={1.85}
         />
       )}
     </div>
