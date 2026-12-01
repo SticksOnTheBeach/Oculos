@@ -6,3 +6,11 @@
  * - Sans token → juste le nombre de dépôts publics (API REST publique)
  */
 
+export type GithubStats = {
+  /** semaines → 7 jours → nombre de contributions */
+  weeks: number[][];
+  total: number | null;
+  publicRepos: number | null;
+  source: "graphql" | "rest" | "none";
+};
+
