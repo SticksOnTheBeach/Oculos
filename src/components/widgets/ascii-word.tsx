@@ -6,6 +6,16 @@ type Props = {
   mot: string;
 };
 
+/**
+ * Puissance du souffle sur les basses. C'est LE réglage à toucher : monter
+ * pour une explosion plus large, descendre si le mot part en morceaux.
+ * Pour repère, un clic sur la bande vaut environ 11.
+ */
+const SOUFFLE = 34;
+
+/** Seuil de déclenchement du battement. Plus bas = réagit à plus de choses. */
+const SEUIL_FRAPPE = 0.05;
+
 const CHARS = "01<>/\\|[]{}+-=_:;.~^%$#@x*?!";
 const DENSES = "@#%$&8WM0B";
 const TEINTES = [18, 268, 216, 310, 168];
@@ -338,7 +348,7 @@ export const AsciiWord = component$<Props>(({ mot }) => {
         // Coefficient propre à chaque drone : sans lui on voit une homothétie
         // bien nette du mot, pas un essaim qui se disperse.
         const f =
-          force * 26 * intensite * d.agilite * (0.6 + alea(d.i, 11) * 0.8);
+          force * SOUFFLE * intensite * d.agilite * (0.6 + alea(d.i, 11) * 0.8);
         d.vx += (dx / dist) * f;
         // Deux fois moins en vertical : la bande est large et plate, une
         // poussée isotrope éjecterait les drones par le haut et par le bas.
@@ -362,7 +372,7 @@ export const AsciiWord = component$<Props>(({ mot }) => {
       // dessine qu'à 7 i/s : sinon l'attaque des basses passe entre deux
       // dessins et le battement saute une mesure sur deux.
       const frappe = reduce ? 0 : frappeBasses();
-      if (frappe > 0.08) {
+      if (frappe > SEUIL_FRAPPE) {
         pulser(frappe);
         actifPhysique = true;
       }
