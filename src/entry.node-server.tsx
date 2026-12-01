@@ -46,3 +46,11 @@ process.on("uncaughtExceptionMonitor", (error, origin) => {
   console.error("Unhandled exception outside request", { origin, error });
 });
 
+server.on("request", (req, res) => {
+  staticFile(req, res, () => {
+    router(req, res, () => {
+      notFound(req, res, () => {});
+    });
+  });
+});
+
