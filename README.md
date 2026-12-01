@@ -71,3 +71,4 @@ npm run build
 GITHUB_TOKEN=xxx PORT=3000 npm run serve
 ```
 
+Sur le VPS, lance-le avec pm2 (ou un service systemd) derrière Nginx en reverse proxy, avec HTTPS via Let's Encrypt.
