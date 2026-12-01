@@ -9,3 +9,6 @@ Portfolio de Mael (BUT Informatique, IUT du Limousin). Qwik + Qwik City,
 Tailwind 4, TypeScript. Thème **clair**, glassmorphism, inspiré de camelon.app
 mais en version claire et colorée.
 
+Commandes : `npm run lint`, `npx tsc --noEmit -p tsconfig.json`,
+`npx vite build`, `npm run fmt`.
+
