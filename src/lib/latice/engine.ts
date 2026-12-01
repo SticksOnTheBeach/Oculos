@@ -51,3 +51,9 @@ export type Joueur = {
   ia: boolean;
 };
 
+export type ConfigJoueur = {
+  nom: string;
+  couleur?: string;
+  ia?: boolean;
+};
+
