@@ -17,6 +17,7 @@ import { BentoCard } from "~/components/bento/bento-card";
 import { DomainCard } from "~/components/sections/domain-card";
 import { HeroCard } from "~/components/sections/hero-card";
 import { IntroOverlay } from "~/components/sections/intro-overlay";
+import { ContactModal } from "~/components/sections/contact-modal";
 import { Nav } from "~/components/sections/nav";
 import { ProjectAccordion } from "~/components/sections/project-accordion";
 import { Clock } from "~/components/widgets/clock";
@@ -96,6 +97,8 @@ export default component$(() => {
   /** Phase d'introduction : fond noir ASCII + F1 ASCII blanc → déverrouillage vers le haut → site */
   const phaseIntro = useSignal<"intro" | "glissement" | "site">("intro");
   const gridRef = useSignal<HTMLDivElement>();
+  /** Fenêtre de contact, ouverte depuis la nav ou depuis la tuile Contact. */
+  const contactOuvert = useSignal(false);
 
   const entrerSite = $(() => {
     if (phaseIntro.value !== "intro") return;
@@ -114,10 +117,6 @@ export default component$(() => {
     }, 860);
   });
 
-  const contactHref = profile.email
-    ? `mailto:${profile.email}`
-    : profile.github;
-
   return (
     <>
       <Aurora />
@@ -131,7 +130,9 @@ export default component$(() => {
         />
       )}
 
-      {phaseIntro.value === "site" && <Nav />}
+      {phaseIntro.value === "site" && (
+        <Nav onContact$={$(() => (contactOuvert.value = true))} />
+      )}
 
       <div
         aria-hidden={phaseIntro.value === "intro"}
@@ -382,14 +383,13 @@ export default component$(() => {
                   </p>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                  <a
-                    href={contactHref}
-                    target={profile.email ? undefined : "_blank"}
-                    rel="noreferrer"
-                    class="from-coral to-magenta rounded-2xl bg-gradient-to-br px-5 py-3 font-mono text-xs font-bold tracking-[0.2em] text-white uppercase shadow-[0_14px_34px_-12px_rgba(226,61,196,0.8)] transition hover:brightness-110 motion-reduce:transition-none"
+                  <button
+                    type="button"
+                    onClick$={() => (contactOuvert.value = true)}
+                    class="from-coral to-magenta cursor-pointer rounded-2xl bg-gradient-to-br px-5 py-3 font-mono text-xs font-bold tracking-[0.2em] text-white uppercase shadow-[0_14px_34px_-12px_rgba(226,61,196,0.8)] transition hover:brightness-110 motion-reduce:transition-none"
                   >
                     Me contacter
-                  </a>
+                  </button>
                   {profile.cv && (
                     <a
                       href={profile.cv}
@@ -438,6 +438,10 @@ export default component$(() => {
           <p>Qwik · Tailwind · fait main</p>
         </footer>
       </div>
+
+      {contactOuvert.value && (
+        <ContactModal onFermer$={$(() => (contactOuvert.value = false))} />
+      )}
 
       {zeboActif.value && (
         <ZeboNotch onClose$={() => (zeboActif.value = false)} />

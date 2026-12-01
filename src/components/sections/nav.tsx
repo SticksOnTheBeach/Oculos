@@ -1,4 +1,10 @@
-import { $, component$, useOnDocument, useSignal } from "@builder.io/qwik";
+import {
+  $,
+  component$,
+  useOnDocument,
+  useSignal,
+  type QRL,
+} from "@builder.io/qwik";
 import { ThemeToggle } from "~/components/widgets/theme-toggle";
 import { profile } from "~/data/profile";
 
@@ -9,7 +15,12 @@ const LINKS = [
   { href: "#parcours", label: "Parcours" },
 ];
 
-export const Nav = component$(() => {
+type Props = {
+  /** Ouvre la fenêtre de contact. */
+  onContact$: QRL<() => void>;
+};
+
+export const Nav = component$<Props>(({ onContact$ }) => {
   const open = useSignal(false);
   /** Évite de jouer l'animation de fermeture au premier chargement. */
   const touched = useSignal(false);
@@ -240,13 +251,14 @@ export const Nav = component$(() => {
                 </ul>
                 <div class="flex items-center gap-2">
                   <ThemeToggle tabIndex={open.value ? 0 : -1} />
-                  <a
-                    href="#contact"
+                  <button
+                    type="button"
                     tabIndex={open.value ? 0 : -1}
-                    class="from-coral to-magenta rounded-full bg-gradient-to-br px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(226,61,196,0.7)] transition hover:brightness-110 motion-reduce:transition-none"
+                    onClick$={() => onContact$()}
+                    class="from-coral to-magenta cursor-pointer rounded-full bg-gradient-to-br px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_20px_-6px_rgba(226,61,196,0.7)] transition hover:brightness-110 motion-reduce:transition-none"
                   >
                     Me contacter
-                  </a>
+                  </button>
                 </div>
               </div>
             </div>
