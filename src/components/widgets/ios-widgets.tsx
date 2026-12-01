@@ -6,56 +6,14 @@ import {
   type Signal,
 } from "@builder.io/qwik";
 import {
-  brancherMedia,
-  contexte,
-  definirVolumeLecteur,
-  entree,
-} from "~/lib/pulse-audio";
-
-type Piste = {
-  id: string;
-  titre: string;
-  artiste: string;
-  pochette: string;
-  /** Fichier audio réel, ou synthèse ambiante Web Audio si omis */
-  src?: string;
-  /** Accords de synthèse ambiante (fréquences en Hz) pour les pistes sans MP3 */
-  accords?: number[][];
-};
-
-const PISTES: Piste[] = [
-  {
-    id: "latice",
-    titre: "Latice Theme",
-    artiste: "SAÉ · Arcade OST",
-    pochette: "/jeux/latice/menu_background.webp",
-    src: "/jeux/latice/music.mp3",
-  },
-  {
-    id: "circuit",
-    titre: "Midnight Circuit",
-    artiste: "Oracle · Ambient",
-    pochette: "/widgets/f1-redbull.webp",
-    accords: [
-      [146.83, 220.0, 261.63, 329.63],
-      [130.81, 196.0, 246.94, 329.63],
-      [116.54, 174.61, 220.0, 293.66],
-      [130.81, 196.0, 261.63, 329.63],
-    ],
-  },
-  {
-    id: "solstice",
-    titre: "Solar Drift",
-    artiste: "Lo-Fi · Synth",
-    pochette: "/widgets/solar-walk.webp",
-    accords: [
-      [164.81, 246.94, 293.66, 392.0],
-      [130.81, 196.0, 246.94, 329.63],
-      [146.83, 220.0, 277.18, 369.99],
-      [123.47, 185.0, 246.94, 293.66],
-    ],
-  },
-];
+  abonnerLecteur,
+  basculerLecture,
+  changerPiste,
+  chercherPosition,
+  formaterTemps,
+  PISTES,
+  reglerVolume,
+} from "~/lib/music-player";
 
 type PhotoAlbum = {
   src: string;
@@ -110,101 +68,10 @@ const PHOTOS: PhotoAlbum[] = [
   },
 ];
 
-/** État audio de module pour la synthèse Web Audio (non sérialisable dans un signal Qwik) */
-let synthCtx: AudioContext | null = null;
-let synthGain: GainNode | null = null;
-let synthTimer: number | null = null;
-let synthOscs: OscillatorNode[] = [];
-
-function arreterSynth() {
-  if (synthTimer !== null) {
-    window.clearInterval(synthTimer);
-    synthTimer = null;
-  }
-  for (const osc of synthOscs) {
-    try {
-      osc.stop();
-      osc.disconnect();
-    } catch {
-      /* déjà arrêté */
-    }
-  }
-  synthOscs = [];
-}
-
-function demarrerSynth(accords: number[][], volumePct: number) {
-  arreterSynth();
-  // Le contexte est celui de `pulse-audio` : la synthèse doit traverser le
-  // même analyseur que les pistes fichier, sinon le nom en ASCII ne réagirait
-  // qu'à la moitié de la musique.
-  synthCtx = contexte();
-  if (!synthCtx) return;
-  if (synthCtx.state === "suspended") void synthCtx.resume();
-
-  if (!synthGain) {
-    synthGain = synthCtx.createGain();
-    synthGain.connect(entree() ?? synthCtx.destination);
-  }
-  synthGain.gain.setTargetAtTime(
-    (volumePct / 100) * 0.14,
-    synthCtx.currentTime,
-    0.08,
-  );
-
-  let step = 0;
-  const jouerAccord = () => {
-    if (!synthCtx || !synthGain) return;
-    for (const osc of synthOscs) {
-      try {
-        osc.stop();
-        osc.disconnect();
-      } catch {
-        /* ignore */
-      }
-    }
-    synthOscs = [];
-    const notes = accords[step % accords.length];
-    step += 1;
-    const filter = synthCtx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 920;
-    filter.connect(synthGain);
-
-    for (const freq of notes) {
-      const osc = synthCtx.createOscillator();
-      osc.type = "triangle";
-      osc.frequency.value = freq;
-      osc.connect(filter);
-      osc.start();
-      synthOscs.push(osc);
-    }
-  };
-
-  jouerAccord();
-  synthTimer = window.setInterval(jouerAccord, 2800);
-}
-
-function majVolumeSynth(volumePct: number) {
-  if (synthCtx && synthGain) {
-    synthGain.gain.setTargetAtTime(
-      (volumePct / 100) * 0.14,
-      synthCtx.currentTime,
-      0.06,
-    );
-  }
-}
-
-function formaterTemps(sec: number): string {
-  if (!Number.isFinite(sec) || sec < 0) return "0:00";
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${m}:${s < 10 ? "0" : ""}${s}`;
-}
-
 /**
  * Widget Musique façon Centre de contrôle iOS / macOS :
  * pochette carrée, badge AirPlay / ondes animées, barre de progression
- * interactive et contrôles ⏮ ⏯ ⏭ reliés au slider Volume.
+ * interactive et contrôles ⏮ ⏯ ⏭ reliés au lecteur partagé et au slider Volume.
  */
 export const IosMusicWidget = component$<{ volume: Signal<number> }>(
   ({ volume }) => {
@@ -212,91 +79,23 @@ export const IosMusicWidget = component$<{ volume: Signal<number> }>(
     const lecture = useSignal(false);
     const temps = useSignal(0);
     const duree = useSignal(148);
-    const audioRef = useSignal<HTMLAudioElement>();
 
-    // eslint-disable-next-line qwik/no-use-visible-task -- synchronise le volume et la progression audio côté navigateur
-    useVisibleTask$(({ track, cleanup }) => {
-      const vol = track(() => volume.value);
-      const audio = audioRef.value;
-      if (audio) audio.volume = vol / 100;
-      majVolumeSynth(vol);
-      // Le nom en ASCII s'en sert pour doser la puissance de son battement.
-      definirVolumeLecteur(vol);
-
-      const id = window.setInterval(() => {
-        if (!lecture.value) return;
-        const p = PISTES[index.value];
-        if (p.src && audioRef.value) {
-          temps.value = audioRef.value.currentTime;
-          if (audioRef.value.duration) duree.value = audioRef.value.duration;
-        } else {
-          temps.value = (temps.value + 0.5) % duree.value;
-        }
-      }, 500);
-
-      cleanup(() => window.clearInterval(id));
-    });
-
-    // eslint-disable-next-line qwik/no-use-visible-task -- nettoie la synthèse au démontage
+    // eslint-disable-next-line qwik/no-use-visible-task -- abonne le widget au lecteur partagé
     useVisibleTask$(({ cleanup }) => {
-      cleanup(() => arreterSynth());
+      const stop = abonnerLecteur((e) => {
+        index.value = e.index;
+        lecture.value = e.lecture;
+        temps.value = e.temps;
+        duree.value = e.duree;
+        if (volume.value !== e.volume) volume.value = e.volume;
+      });
+      cleanup(stop);
     });
 
-    const lancerPiste = $((idx: number, demarrer: boolean) => {
-      const p = PISTES[idx];
-      const audio = audioRef.value;
-      arreterSynth();
-      if (audio) {
-        audio.pause();
-        audio.currentTime = 0;
-      }
-      temps.value = 0;
-      duree.value = p.src ? 148 : 120;
-
-      if (!demarrer) {
-        lecture.value = false;
-        return;
-      }
-
-      if (p.src && audio) {
-        audio.src = p.src;
-        audio.volume = volume.value / 100;
-        brancherMedia(audio);
-        void audio.play().then(
-          () => (lecture.value = true),
-          () => (lecture.value = false),
-        );
-      } else if (p.accords) {
-        demarrerSynth(p.accords, volume.value);
-        lecture.value = true;
-      }
-    });
-
-    const togglePlay = $(() => {
-      const p = PISTES[index.value];
-      const audio = audioRef.value;
-      if (lecture.value) {
-        if (audio) audio.pause();
-        arreterSynth();
-        lecture.value = false;
-      } else if (p.src && audio) {
-        if (!audio.src.endsWith(p.src)) audio.src = p.src;
-        audio.volume = volume.value / 100;
-        brancherMedia(audio);
-        void audio.play().then(
-          () => (lecture.value = true),
-          () => (lecture.value = false),
-        );
-      } else if (p.accords) {
-        demarrerSynth(p.accords, volume.value);
-        lecture.value = true;
-      }
-    });
-
-    const changerPiste = $((delta: number) => {
-      const next = (index.value + delta + PISTES.length) % PISTES.length;
-      index.value = next;
-      void lancerPiste(next, lecture.value);
+    // eslint-disable-next-line qwik/no-use-visible-task -- synchronise le slider Volume avec le lecteur partagé
+    useVisibleTask$(({ track }) => {
+      const vol = track(() => volume.value);
+      reglerVolume(vol);
     });
 
     const piste = PISTES[index.value];
@@ -307,8 +106,6 @@ export const IosMusicWidget = component$<{ volume: Signal<number> }>(
 
     return (
       <div class="flex min-h-0 flex-1 flex-col justify-between gap-4">
-        <audio ref={audioRef} src={PISTES[0].src} loop preload="none" />
-
         {/* Ligne supérieure : pochette + badge AirPlay / égaliseur */}
         <div class="flex items-start justify-between gap-3">
           <div class="relative size-16 shrink-0 overflow-hidden rounded-2xl border border-white/25 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)]">
@@ -366,15 +163,8 @@ export const IosMusicWidget = component$<{ volume: Signal<number> }>(
               aria-label="Position dans la piste"
               onClick$={(e, el) => {
                 const rect = el.getBoundingClientRect();
-                const ratio = Math.min(
-                  1,
-                  Math.max(0, (e.clientX - rect.left) / rect.width),
-                );
-                const cible = ratio * duree.value;
-                temps.value = cible;
-                if (piste.src && audioRef.value) {
-                  audioRef.value.currentTime = cible;
-                }
+                const ratio = (e.clientX - rect.left) / rect.width;
+                chercherPosition(ratio);
               }}
               class="bg-ink/15 relative h-1.5 flex-1 cursor-pointer overflow-hidden rounded-full"
             >
@@ -405,7 +195,7 @@ export const IosMusicWidget = component$<{ volume: Signal<number> }>(
           <button
             type="button"
             aria-label={lecture.value ? "Mettre en pause" : "Lire la musique"}
-            onClick$={togglePlay}
+            onClick$={() => basculerLecture()}
             class="bg-ink text-paper flex size-11 cursor-pointer items-center justify-center rounded-full shadow-lg transition hover:scale-105 active:scale-95"
           >
             {lecture.value ? (
