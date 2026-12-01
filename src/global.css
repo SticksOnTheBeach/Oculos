@@ -233,3 +233,11 @@
   }
 }
 
+@utility drift {
+  animation: drift 26s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
