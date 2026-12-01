@@ -57,3 +57,15 @@ arrondis, il n'y a rien à masquer en plus.
 
 ### 4. Qwik — réactivité et événements
 
+- Une **fonction auto-invoquée dans le JSX** (`{(() => {...})()}`) n'est pas
+  traitée comme une lecture réactive : le bloc ne se re-rendait jamais.
+  Résoudre la valeur dans le corps du composant.
+- `mouseenter` / `mouseleave` **ne remontent pas** et Qwik délègue au document :
+  utiliser `onMouseOver$` / `onMouseOut$` (avec un test sur `relatedTarget`).
+- Éviter de piloter par signal un composant qui possède un canvas WebGL : un
+  re-rendu peut recréer l'élément hôte et perdre le contexte. Manipuler le DOM
+  à la main dans ces cas (voir `drone-model.tsx`).
+- En développement, Qwik injecte `[data-qwik-cls]::after { background: red }`.
+  Si un utilitaire maison utilise aussi `::after` avec un `inset`, le badge
+  devient un aplat rouge plein écran. D'où `frame` qui utilise `::before`.
+
