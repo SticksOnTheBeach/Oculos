@@ -148,3 +148,5 @@ grande `--window-size`, puis recadrer en réaffichant le PNG dans une page
 `tests/latice.test.ts` — 32 vérifications du moteur de Latice. Pas de lanceur
 installé ; voir `tests/README.md` pour la commande (esbuild + node).
 
+## Performance — ce qui est déjà fait, et pourquoi
+
