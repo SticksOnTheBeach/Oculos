@@ -42,3 +42,9 @@ const BLOBS: Blob[] = [
 const CELL = 11;
 const GAP = 2;
 
+/** pseudo-aléatoire stable par case */
+const hash = (i: number) => {
+  const s = Math.sin(i * 127.1) * 43758.5453;
+  return s - Math.floor(s);
+};
+
