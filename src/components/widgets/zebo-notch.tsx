@@ -16,3 +16,11 @@ type FichierDepose = {
   taille: string;
 };
 
+const PHRASES_ZEBO = [
+  "SOON… In progress…",
+  "Je suis ton curseur des yeux 👀",
+  "Glisse la poignée ⋮⋮ pour me balader !",
+  "Essaie le mode sieste 💤",
+  "Dépose un fichier dans l'onglet Drop !",
+];
+
