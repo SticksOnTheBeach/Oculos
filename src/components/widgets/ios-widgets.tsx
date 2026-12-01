@@ -104,127 +104,152 @@ export const IosMusicWidget = component$<{ volume: Signal<number> }>(
     );
 
     return (
-      <div class="flex min-h-0 flex-1 flex-col justify-between gap-4">
-        {/* Ligne supérieure : pochette + badge AirPlay / égaliseur */}
-        <div class="flex items-start justify-between gap-3">
-          <div class="relative size-16 shrink-0 overflow-hidden rounded-2xl border border-white/25 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)]">
-            <img
-              src={piste.pochette}
-              alt={piste.titre}
-              width={128}
-              height={128}
-              class={[
-                "h-full w-full object-cover transition-transform duration-700 motion-reduce:transition-none",
-                lecture.value ? "scale-105" : "scale-100",
-              ]}
-            />
+      <>
+        {/* La pochette en fond de tuile. `-z-10` comme la texture `tiles` de
+            BentoCard : elle se glisse DERRIÈRE le verre, qui n'est que
+            semi-transparent, d'où l'effet dépoli. Sans le z négatif elle
+            recouvrirait l'étiquette « Musique » de la carte. */}
+        <img
+          aria-hidden="true"
+          src={piste.pochette}
+          alt=""
+          width={512}
+          height={512}
+          class="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-110 object-cover opacity-70 blur-xl saturate-150 transition-opacity duration-700 motion-reduce:transition-none dark:opacity-55"
+        />
+        {/* Voile : sans lui le texte devient illisible sur une pochette claire */}
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 -z-10 bg-white/45 dark:bg-black/45"
+        />
+
+        <div class="flex min-h-0 flex-1 flex-col justify-between gap-4">
+          {/* Ligne supérieure : pochette + badge AirPlay / égaliseur */}
+          <div class="flex items-start justify-between gap-3">
+            <div class="relative size-16 shrink-0 overflow-hidden rounded-2xl border border-white/25 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)]">
+              <img
+                src={piste.pochette}
+                alt={piste.titre}
+                width={128}
+                height={128}
+                class={[
+                  "h-full w-full object-cover transition-transform duration-700 motion-reduce:transition-none",
+                  lecture.value ? "scale-105" : "scale-100",
+                ]}
+              />
+            </div>
+
+            <div
+              aria-hidden="true"
+              class="text-ink/75 flex size-9 items-center justify-center rounded-full border border-white/50 bg-white/35 shadow-inner backdrop-blur-md dark:border-white/15 dark:bg-white/10"
+            >
+              {lecture.value ? (
+                <span class="flex h-3.5 items-end gap-[2.5px]">
+                  <span class="bg-azure h-2.5 w-[2.5px] animate-[bounce_0.75s_ease-in-out_infinite] rounded-full motion-reduce:animate-none" />
+                  <span class="bg-azure h-3.5 w-[2.5px] animate-[bounce_0.55s_ease-in-out_0.15s_infinite] rounded-full motion-reduce:animate-none" />
+                  <span class="bg-azure h-2 w-[2.5px] animate-[bounce_0.85s_ease-in-out_0.3s_infinite] rounded-full motion-reduce:animate-none" />
+                </span>
+              ) : (
+                /* Icône AirPlay façon iOS */
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="size-4"
+                >
+                  <path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" />
+                  <polygon
+                    points="12 15 17 21 7 21 12 15"
+                    fill="currentColor"
+                  />
+                </svg>
+              )}
+            </div>
           </div>
 
-          <div
-            aria-hidden="true"
-            class="text-ink/75 flex size-9 items-center justify-center rounded-full border border-white/50 bg-white/35 shadow-inner backdrop-blur-md dark:border-white/15 dark:bg-white/10"
-          >
-            {lecture.value ? (
-              <span class="flex h-3.5 items-end gap-[2.5px]">
-                <span class="bg-azure h-2.5 w-[2.5px] animate-[bounce_0.75s_ease-in-out_infinite] rounded-full motion-reduce:animate-none" />
-                <span class="bg-azure h-3.5 w-[2.5px] animate-[bounce_0.55s_ease-in-out_0.15s_infinite] rounded-full motion-reduce:animate-none" />
-                <span class="bg-azure h-2 w-[2.5px] animate-[bounce_0.85s_ease-in-out_0.3s_infinite] rounded-full motion-reduce:animate-none" />
+          {/* Titre, artiste et barre de lecture */}
+          <div>
+            <p class="truncate text-lg leading-tight font-bold">
+              {piste.titre}
+            </p>
+            <p class="text-ink/60 truncate text-sm">{piste.artiste}</p>
+
+            <div class="mt-3 flex items-center gap-2">
+              <span class="text-ink/50 font-mono text-[10px] tabular-nums">
+                {formaterTemps(temps.value)}
               </span>
-            ) : (
-              /* Icône AirPlay façon iOS */
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="size-4"
+              <button
+                type="button"
+                aria-label="Position dans la piste"
+                onClick$={(e, el) => {
+                  const rect = el.getBoundingClientRect();
+                  const ratio = (e.clientX - rect.left) / rect.width;
+                  chercherPosition(ratio);
+                }}
+                class="bg-ink/15 relative h-1.5 flex-1 cursor-pointer overflow-hidden rounded-full"
               >
-                <path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" />
-                <polygon points="12 15 17 21 7 21 12 15" fill="currentColor" />
-              </svg>
-            )}
+                <span
+                  style={{ width: `${pct.toFixed(1)}%` }}
+                  class="bg-ink/75 block h-full rounded-full transition-[width] duration-300"
+                />
+              </button>
+              <span class="text-ink/50 font-mono text-[10px] tabular-nums">
+                {formaterTemps(duree.value)}
+              </span>
+            </div>
           </div>
-        </div>
 
-        {/* Titre, artiste et barre de lecture */}
-        <div>
-          <p class="truncate text-lg leading-tight font-bold">{piste.titre}</p>
-          <p class="text-ink/60 truncate text-sm">{piste.artiste}</p>
-
-          <div class="mt-3 flex items-center gap-2">
-            <span class="text-ink/50 font-mono text-[10px] tabular-nums">
-              {formaterTemps(temps.value)}
-            </span>
+          {/* Contrôles ⏮  ▶/⏸  ⏭ */}
+          <div class="flex items-center justify-center gap-6 pt-1">
             <button
               type="button"
-              aria-label="Position dans la piste"
-              onClick$={(e, el) => {
-                const rect = el.getBoundingClientRect();
-                const ratio = (e.clientX - rect.left) / rect.width;
-                chercherPosition(ratio);
-              }}
-              class="bg-ink/15 relative h-1.5 flex-1 cursor-pointer overflow-hidden rounded-full"
+              aria-label="Piste précédente"
+              onClick$={() => changerPiste(-1)}
+              class="text-ink/80 hover:text-ink cursor-pointer rounded-full p-2 transition hover:bg-white/40 active:scale-90 dark:hover:bg-white/10"
             >
-              <span
-                style={{ width: `${pct.toFixed(1)}%` }}
-                class="bg-ink/75 block h-full rounded-full transition-[width] duration-300"
-              />
+              <svg viewBox="0 0 24 24" fill="currentColor" class="size-5">
+                <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+              </svg>
             </button>
-            <span class="text-ink/50 font-mono text-[10px] tabular-nums">
-              {formaterTemps(duree.value)}
-            </span>
+
+            <button
+              type="button"
+              aria-label={lecture.value ? "Mettre en pause" : "Lire la musique"}
+              onClick$={() => basculerLecture()}
+              class="bg-ink text-paper flex size-11 cursor-pointer items-center justify-center rounded-full shadow-lg transition hover:scale-105 active:scale-95"
+            >
+              {lecture.value ? (
+                <svg viewBox="0 0 24 24" fill="currentColor" class="size-5">
+                  <rect x="6" y="5" width="4" height="14" rx="1.2" />
+                  <rect x="14" y="5" width="4" height="14" rx="1.2" />
+                </svg>
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  class="ml-0.5 size-5"
+                >
+                  <path d="M7 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 7 5.2Z" />
+                </svg>
+              )}
+            </button>
+
+            <button
+              type="button"
+              aria-label="Piste suivante"
+              onClick$={() => changerPiste(1)}
+              class="text-ink/80 hover:text-ink cursor-pointer rounded-full p-2 transition hover:bg-white/40 active:scale-90 dark:hover:bg-white/10"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" class="size-5">
+                <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
+              </svg>
+            </button>
           </div>
         </div>
-
-        {/* Contrôles ⏮  ▶/⏸  ⏭ */}
-        <div class="flex items-center justify-center gap-6 pt-1">
-          <button
-            type="button"
-            aria-label="Piste précédente"
-            onClick$={() => changerPiste(-1)}
-            class="text-ink/80 hover:text-ink cursor-pointer rounded-full p-2 transition hover:bg-white/40 active:scale-90 dark:hover:bg-white/10"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" class="size-5">
-              <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            aria-label={lecture.value ? "Mettre en pause" : "Lire la musique"}
-            onClick$={() => basculerLecture()}
-            class="bg-ink text-paper flex size-11 cursor-pointer items-center justify-center rounded-full shadow-lg transition hover:scale-105 active:scale-95"
-          >
-            {lecture.value ? (
-              <svg viewBox="0 0 24 24" fill="currentColor" class="size-5">
-                <rect x="6" y="5" width="4" height="14" rx="1.2" />
-                <rect x="14" y="5" width="4" height="14" rx="1.2" />
-              </svg>
-            ) : (
-              <svg
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                class="ml-0.5 size-5"
-              >
-                <path d="M7 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 7 5.2Z" />
-              </svg>
-            )}
-          </button>
-
-          <button
-            type="button"
-            aria-label="Piste suivante"
-            onClick$={() => changerPiste(1)}
-            class="text-ink/80 hover:text-ink cursor-pointer rounded-full p-2 transition hover:bg-white/40 active:scale-90 dark:hover:bg-white/10"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" class="size-5">
-              <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
-            </svg>
-          </button>
-        </div>
-      </div>
+      </>
     );
   },
 );
