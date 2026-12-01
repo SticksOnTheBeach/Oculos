@@ -19,3 +19,5 @@ Tout le texte est dans `src/data/`. Tu n'as pas besoin de toucher aux composants
 | `src/data/projects.ts` | Les projets de l'accordéon (`projects`) et les 5 cartes de domaine (`domains`) |
 | `src/data/stack.ts` | Les logos de la stack (icônes du paquet `simple-icons`) |
 
+À compléter (cherche `TODO`) :
+
