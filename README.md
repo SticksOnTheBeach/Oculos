@@ -64,3 +64,5 @@ Les animations (canvas, horloge, texte glitch) utilisent `useVisibleTask$`, donc
 
 ## Mettre en ligne (VPS)
 
+L'adaptateur Node est déjà installé :
+
