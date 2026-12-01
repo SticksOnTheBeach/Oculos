@@ -284,3 +284,26 @@ export function acheterCoup(p: Partie): boolean {
   return true;
 }
 
+/**
+ * `GameController.passTurn()`.
+ *
+ * Écart assumé avec le Java : `roundCount` n'y est jamais incrémenté, donc la
+ * condition de fin par cycles ne se déclenchait jamais et une partie pouvait
+ * ne pas finir. On incrémente ici quand la main revient au premier joueur.
+ */
+export function finDeTour(p: Partie) {
+  if (p.terminee) return;
+  p.tourDe = (p.tourDe + 1) % p.joueurs.length;
+  if (p.tourDe === p.premierJoueur) p.cycle += 1;
+
+  // `Referee.winingConditionCycles()` : au-delà de 10 cycles.
+  if (p.cycle > 10) {
+    terminer(p, "Fin de la partie : 10 cycles joués.");
+    return;
+  }
+  const joueur = p.joueurs[p.tourDe];
+  recharger(joueur);
+  p.aJoue = false;
+  p.message = `Au tour de ${joueur.nom}.`;
+}
+
