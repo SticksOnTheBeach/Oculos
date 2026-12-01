@@ -28,17 +28,87 @@ export const IntroMusicPlayer = component$<Props>(({ glissement }) => {
   const temps = useSignal(0);
   const duree = useSignal(148);
   const volume = useSignal(65);
+  const volTrackRef = useSignal<HTMLDivElement>();
+  const volFillRef = useSignal<HTMLSpanElement>();
 
-  // eslint-disable-next-line qwik/no-use-visible-task -- abonne le lecteur d'intro au contrôleur audio partagé
+  // eslint-disable-next-line qwik/no-use-visible-task -- abonne le lecteur d'intro et gère le glisser volume natif 60-120 i/s
   useVisibleTask$(({ cleanup }) => {
+    let enGlisser = false;
+
     const stop = abonnerLecteur((e) => {
       index.value = e.index;
       lecture.value = e.lecture;
       temps.value = e.temps;
       duree.value = e.duree;
       volume.value = e.volume;
+      if (!enGlisser && volFillRef.value) {
+        volFillRef.value.style.transition = "transform 120ms ease-out";
+        volFillRef.value.style.transform = `scaleX(${(e.volume / 100).toFixed(4)})`;
+      }
     });
-    cleanup(stop);
+
+    const track = volTrackRef.value;
+    const fill = volFillRef.value;
+    if (!track || !fill) {
+      cleanup(stop);
+      return;
+    }
+
+    let rect: DOMRect | null = null;
+    let courant = volume.value;
+
+    const maj = (clientX: number, drag: boolean) => {
+      if (!rect || !rect.width) return;
+      const ratio = Math.min(
+        1,
+        Math.max(0, (clientX - rect.left) / rect.width),
+      );
+      courant = ratio * 100;
+      fill.style.transition = drag ? "none" : "transform 120ms ease-out";
+      fill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      reglerVolume(courant, !drag);
+    };
+
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      enGlisser = true;
+      rect = track.getBoundingClientRect();
+      try {
+        track.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+      maj(e.clientX, true);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (!enGlisser) return;
+      maj(e.clientX, true);
+    };
+
+    const relacher = () => {
+      if (!enGlisser) return;
+      enGlisser = false;
+      rect = null;
+      const arrondi = Math.round(courant);
+      volume.value = arrondi;
+      fill.style.transition = "transform 120ms ease-out";
+      fill.style.transform = `scaleX(${(arrondi / 100).toFixed(4)})`;
+      reglerVolume(arrondi, true);
+    };
+
+    track.addEventListener("pointerdown", onDown);
+    track.addEventListener("pointermove", onMove);
+    track.addEventListener("pointerup", relacher);
+    track.addEventListener("pointercancel", relacher);
+
+    cleanup(() => {
+      stop();
+      track.removeEventListener("pointerdown", onDown);
+      track.removeEventListener("pointermove", onMove);
+      track.removeEventListener("pointerup", relacher);
+      track.removeEventListener("pointercancel", relacher);
+    });
   });
 
   const piste = PISTES[index.value];
@@ -180,7 +250,7 @@ export const IntroMusicPlayer = component$<Props>(({ glissement }) => {
           </button>
         </div>
 
-        {/* Barre de volume horizontale façon écran verrouillé iPhone */}
+        {/* Barre de volume horizontale fluide au glisser façon écran verrouillé iPhone */}
         <div class="mt-2.5 flex items-center gap-2.5 text-white/55">
           <svg
             viewBox="0 0 24 24"
@@ -190,21 +260,33 @@ export const IntroMusicPlayer = component$<Props>(({ glissement }) => {
           >
             <path d="M11 5 6 9H2v6h4l5 4V5z" />
           </svg>
-          <button
-            type="button"
+          <div
+            ref={volTrackRef}
+            role="slider"
+            tabIndex={0}
             aria-label="Régler le volume"
-            onClick$={(e, el) => {
-              const rect = el.getBoundingClientRect();
-              const ratio = (e.clientX - rect.left) / rect.width;
-              reglerVolume(ratio * 100);
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={volume.value}
+            onKeyDown$={(e) => {
+              if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+                reglerVolume(volume.value + 5, true);
+              } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+                reglerVolume(volume.value - 5, true);
+              }
             }}
-            class="relative block h-1.5 flex-1 cursor-pointer overflow-hidden rounded-full bg-white/20"
+            class="flex flex-1 cursor-ew-resize touch-none items-center py-2 select-none"
           >
-            <span
-              style={{ width: `${volume.value}%` }}
-              class="block h-full rounded-full bg-white/90 transition-[width] duration-100"
-            />
-          </button>
+            <span class="relative block h-1.5 w-full overflow-hidden rounded-full bg-white/20">
+              <span
+                ref={volFillRef}
+                style={{
+                  transform: `scaleX(${(volume.value / 100).toFixed(4)})`,
+                }}
+                class="block h-full w-full origin-left rounded-full bg-white/90 will-change-transform"
+              />
+            </span>
+          </div>
           <svg
             viewBox="0 0 24 24"
             fill="none"
