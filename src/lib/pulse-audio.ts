@@ -36,3 +36,40 @@ export function entree(): AudioNode | null {
   return analyseur;
 }
 
+/**
+ * Fait passer un `<audio>` par l'analyseur.
+ *
+ * `createMediaElementSource` ne peut être appelé qu'UNE fois par élément, et
+ * il détourne le son : si le contexte reste suspendu, la piste devient muette.
+ * D'où le `resume()` et le garde-fou.
+ */
+export function brancherMedia(audio: HTMLAudioElement): void {
+  const c = contexte();
+  if (!c || !analyseur || media) return;
+  try {
+    media = c.createMediaElementSource(audio);
+    media.connect(analyseur);
+  } catch {
+    media = null; // déjà branché ailleurs : on laisse le son passer en direct
+    return;
+  }
+  if (c.state === "suspended") void c.resume();
+}
+
+/**
+ * L'attaque des basses sur la dernière image : 0 quand rien ne bouge, 1 sur un
+ * coup franc. C'est l'écart au fond glissant qui est renvoyé, pas le niveau
+ * absolu — un grave continu ne doit pas déclencher de battement, seule une
+ * frappe compte.
+ */
+export function frappeBasses(): number {
+  if (!analyseur || !spectre) return 0;
+  analyseur.getByteFrequencyData(spectre);
+  let somme = 0;
+  for (let i = 1; i <= 6; i++) somme += spectre[i]; // ~47 Hz → ~280 Hz
+  const niveau = somme / (6 * 255);
+
+  const attaque = Math.max(0, niveau - fond);
+  fond = fond * 0.9 + niveau * 0.1;
+  return Math.min(1, attaque * 3);
+}
