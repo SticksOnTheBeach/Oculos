@@ -12,3 +12,5 @@ mais en version claire et colorée.
 Commandes : `npm run lint`, `npx tsc --noEmit -p tsconfig.json`,
 `npx vite build`, `npm run fmt`.
 
+## Pièges déjà payés — ne pas les refaire
+
