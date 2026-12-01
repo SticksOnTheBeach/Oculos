@@ -12,3 +12,8 @@
  * Aucune dépendance au rendu : ce fichier est testable tel quel.
  */
 
+/** `COLOR.java`. REDGREEN est bien une seule couleur dans ton énumération. */
+export const COULEURS = ["YELLOW", "NAVY", "MAGENTA", "REDGREEN", "TEAL"] as const;
+/** `SHAPE.java` */
+export const FORMES = ["FEATHER", "BIRD", "TURTLE", "FLOWER", "GECKO", "DOLPHIN"] as const;
+
