@@ -60,3 +60,5 @@ src/
   global.css                 ← polices, utilitaires `glass`, `font-display`, `text-vertical`
 ```
 
+Les animations (canvas, horloge, texte glitch) utilisent `useVisibleTask$`, donc elles ne démarrent que dans le navigateur. Elles s'arrêtent hors écran et respectent `prefers-reduced-motion`.
+
