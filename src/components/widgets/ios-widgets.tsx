@@ -59,3 +59,48 @@ type PhotoAlbum = {
   height: number;
 };
 
+const PHOTOS: PhotoAlbum[] = [
+  {
+    src: "/widgets/f1-redbull.webp",
+    titre: "Red Bull Racing",
+    album: "F1 & Motion",
+    width: 1200,
+    height: 675,
+  },
+  {
+    src: "/widgets/solar-walk.webp",
+    titre: "Solstice",
+    album: "F1 & Motion",
+    width: 414,
+    height: 736,
+  },
+  {
+    src: "/widgets/prism-blue.webp",
+    titre: "Prisme Bleu",
+    album: "Abstrait",
+    width: 1199,
+    height: 675,
+  },
+  {
+    src: "/widgets/amber-glass.webp",
+    titre: "Flux Ambre",
+    album: "Abstrait",
+    width: 736,
+    height: 1472,
+  },
+  {
+    src: "/widgets/matrix-dots.jpg",
+    titre: "Matrice LED",
+    album: "Abstrait",
+    width: 736,
+    height: 1308,
+  },
+  {
+    src: "/widgets/prism-red.webp",
+    titre: "Spectre Rouge",
+    album: "Abstrait",
+    width: 736,
+    height: 414,
+  },
+];
+
