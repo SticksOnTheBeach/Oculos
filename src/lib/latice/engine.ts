@@ -95,3 +95,16 @@ export const concordent = (a: Tuile, b: Tuile) =>
 
 export const plateauVide = (p: Partie) => p.plateau.every((c) => c === null);
 
+/** `Referee.hasValidNeighbors()` */
+function voisinsValides(p: Partie, r: number, c: number, t: Tuile): boolean {
+  let auMoinsUn = false;
+  for (const [vr, vc] of voisins(r, c)) {
+    const occupant = p.plateau[idx(vr, vc)];
+    if (!occupant) continue;
+    auMoinsUn = true;
+    // Un seul voisin discordant suffit à invalider le coup.
+    if (occupant.couleur !== t.couleur && occupant.forme !== t.forme) return false;
+  }
+  return auMoinsUn;
+}
+
