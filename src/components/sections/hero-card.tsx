@@ -43,3 +43,19 @@ const PixelMonogram = component$(() => (
   </div>
 ));
 
+const LinkPill = component$<{
+  href: string;
+  label: string;
+  download?: boolean;
+}>(({ href, label, download }) => (
+  <a
+    href={href}
+    target={href.startsWith("http") ? "_blank" : undefined}
+    rel="noreferrer"
+    download={download}
+    class="text-ink/75 hover:text-ink rounded-full border border-white/70 bg-white/45 px-3.5 py-1.5 text-sm font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md transition hover:-translate-y-px hover:bg-white/80 motion-reduce:transition-none dark:border-white/15 dark:bg-white/8 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] dark:hover:bg-white/15"
+  >
+    {label}
+  </a>
+));
+
