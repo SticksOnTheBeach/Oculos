@@ -324,3 +324,7 @@
     nav-bubble-float 3.8s ease-in-out 560ms infinite;
 }
 
+.nav-sheen {
+  opacity: 0;
+}
+
