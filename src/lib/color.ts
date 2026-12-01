@@ -47,3 +47,8 @@ export function colorCodes(hex: string) {
   ];
 }
 
+/** true si la couleur est claire (→ texte foncé par-dessus) */
+export function isLight(hex: string) {
+  const { r, g, b } = hexToRgb(hex);
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6;
+}
