@@ -51,3 +51,11 @@ const PISTES: Piste[] = [
   },
 ];
 
+type PhotoAlbum = {
+  src: string;
+  titre: string;
+  album: "F1 & Motion" | "Abstrait";
+  width: number;
+  height: number;
+};
+
