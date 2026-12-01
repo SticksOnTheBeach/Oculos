@@ -328,3 +328,7 @@
   opacity: 0;
 }
 
+.nav-wrapper[data-state="open"] .nav-sheen {
+  animation: nav-water-sheen 740ms cubic-bezier(0.22, 1, 0.36, 1) 40ms forwards;
+}
+
