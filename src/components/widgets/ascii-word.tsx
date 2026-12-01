@@ -352,7 +352,16 @@ export const AsciiWord = component$<Props>(({ mot }) => {
         return;
       }
 
-      // Mode essaim actif (survol ou retour en formation) : 60 images/s fluides
+      // La frappe est sondée à CHAQUE image, y compris au repos où l'on ne
+      // dessine qu'à 7 i/s : sinon l'attaque des basses passe entre deux
+      // dessins et le battement saute une mesure sur deux.
+      const frappe = reduce ? 0 : frappeBasses();
+      if (frappe > 0.08) {
+        pulser(frappe);
+        actifPhysique = true;
+      }
+
+      // Mode essaim actif (survol, battement ou retour en formation) : 60 i/s
       if (survol || actifPhysique) {
         const dt = Math.min(
           2.2,
