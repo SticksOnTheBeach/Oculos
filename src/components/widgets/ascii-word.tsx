@@ -1,4 +1,5 @@
 import { component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
+import { frappeBasses } from "~/lib/pulse-audio";
 
 type Props = {
   /** Le mot dessiné par les caractères */
