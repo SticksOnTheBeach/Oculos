@@ -104,3 +104,9 @@ const PHOTOS: PhotoAlbum[] = [
   },
 ];
 
+/** État audio de module pour la synthèse Web Audio (non sérialisable dans un signal Qwik) */
+let synthCtx: AudioContext | null = null;
+let synthGain: GainNode | null = null;
+let synthTimer: number | null = null;
+let synthOscs: OscillatorNode[] = [];
+
