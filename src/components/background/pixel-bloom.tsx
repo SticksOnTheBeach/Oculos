@@ -31,3 +31,11 @@ const OCEAN: [number, number, number][] = [
   [17, 199, 168],
 ];
 
+const BLOBS: Blob[] = [
+  { x: 0.5, y: 0.28, r: 0.17, palette: FIRE, speed: 0.00021, phase: 0 },
+  { x: 0.3, y: 0.78, r: 0.15, palette: OCEAN, speed: 0.00017, phase: 2 },
+  { x: 0.83, y: 0.22, r: 0.11, palette: FIRE, speed: 0.00025, phase: 4 },
+  { x: 0.68, y: 0.8, r: 0.12, palette: MAGENTA, speed: 0.0002, phase: 1 },
+  { x: 0.12, y: 0.3, r: 0.1, palette: MAGENTA, speed: 0.00023, phase: 3 },
+];
+
