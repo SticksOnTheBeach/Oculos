@@ -18,7 +18,7 @@ import { HeroCard } from "~/components/sections/hero-card";
 import { Nav } from "~/components/sections/nav";
 import { ProjectAccordion } from "~/components/sections/project-accordion";
 import { Clock } from "~/components/widgets/clock";
-import { DroneModel } from "~/components/widgets/drone-model";
+import { Model3D } from "~/components/widgets/model-3d";
 import { GithubHeatmap } from "~/components/widgets/github-heatmap";
 import { GlitchText } from "~/components/widgets/glitch-text";
 import {
@@ -197,7 +197,7 @@ export default component$(() => {
             label="Hors écran"
             class="min-h-72 md:col-span-6 lg:col-span-4 lg:row-span-2"
           >
-            <DroneModel src="/models/drone-fpv.glb" />
+            <Model3D src="/models/drone-fpv.glb" />
             <div class="pointer-events-none absolute inset-x-5 bottom-5">
               <p class="font-display text-4xl">Drones FPV</p>
               <p class="text-ink/65 mt-2 max-w-xs text-sm">
