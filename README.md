@@ -34,3 +34,6 @@ Sans token, la carte affiche seulement le nombre de dépôts publics, sur une gr
 
 Pour avoir la vraie heatmap :
 
+1. GitHub → Settings → Developer settings → Fine-grained tokens → nouveau token, **sans aucune permission en plus** (lecture publique seulement).
+2. `cp .env.example .env` puis colle le token.
+
