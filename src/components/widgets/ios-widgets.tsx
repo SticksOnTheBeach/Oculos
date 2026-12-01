@@ -597,3 +597,214 @@ export const IosSlidersWidget = component$<{
   );
 });
 
+/**
+ * Widget Albums façon Photos iOS / macOS :
+ * fleur Photos, filtres d'albums, grande vue interactive avec pellicule
+ * cliquable et aperçu plein écran au clic.
+ */
+export const IosAlbumsWidget = component$(() => {
+  const filtre = useSignal<"Tous" | "F1 & Motion" | "Abstrait">("Tous");
+  const idx = useSignal(0);
+  const lightbox = useSignal(false);
+
+  const visibles =
+    filtre.value === "Tous"
+      ? PHOTOS
+      : PHOTOS.filter((p) => p.album === filtre.value);
+  const courant = visibles[idx.value % visibles.length] ?? PHOTOS[0];
+
+  return (
+    <div class="flex min-h-0 flex-1 flex-col justify-between gap-3">
+      {/* En-tête Apple Photos : icône fleur + filtres d'albums */}
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            class="flex size-6 items-center justify-center rounded-lg bg-white shadow-sm"
+          >
+            <svg viewBox="0 0 24 24" class="size-4">
+              <ellipse
+                cx="12"
+                cy="6.5"
+                rx="2.3"
+                ry="4"
+                fill="#ff5a1f"
+                opacity="0.88"
+              />
+              <ellipse
+                cx="12"
+                cy="17.5"
+                rx="2.3"
+                ry="4"
+                fill="#2b7fff"
+                opacity="0.88"
+              />
+              <ellipse
+                cx="6.5"
+                cy="12"
+                rx="4"
+                ry="2.3"
+                fill="#11c7a8"
+                opacity="0.88"
+              />
+              <ellipse
+                cx="17.5"
+                cy="12"
+                rx="4"
+                ry="2.3"
+                fill="#e23dc4"
+                opacity="0.88"
+              />
+            </svg>
+          </span>
+          <span class="text-sm font-bold">Albums</span>
+        </div>
+
+        <div class="flex items-center gap-1">
+          {(["Tous", "F1 & Motion", "Abstrait"] as const).map((nom) => (
+            <button
+              key={nom}
+              type="button"
+              onClick$={() => {
+                filtre.value = nom;
+                idx.value = 0;
+              }}
+              class={[
+                "cursor-pointer rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold transition",
+                filtre.value === nom
+                  ? "bg-ink text-paper"
+                  : "text-ink/60 hover:text-ink bg-white/40 dark:bg-white/10",
+              ]}
+            >
+              {nom}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Grande photo active */}
+      <div class="group/photo relative min-h-[10rem] flex-1 overflow-hidden rounded-2xl border border-white/50 bg-[#0b101b] shadow-md dark:border-white/15">
+        <button
+          type="button"
+          aria-label={`Agrandir ${courant.titre}`}
+          onClick$={() => (lightbox.value = true)}
+          class="block h-full w-full cursor-zoom-in"
+        >
+          <img
+            src={courant.src}
+            alt={courant.titre}
+            width={courant.width}
+            height={courant.height}
+            class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover/photo:scale-[1.03] motion-reduce:transition-none"
+          />
+        </button>
+
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent"
+        />
+
+        <div class="pointer-events-none absolute right-3 bottom-2.5 left-3 flex items-end justify-between text-white">
+          <div>
+            <p class="text-sm leading-tight font-bold">{courant.titre}</p>
+            <p class="font-mono text-[10px] text-white/75">{courant.album}</p>
+          </div>
+          <span class="font-mono text-[10px] text-white/80 tabular-nums">
+            {(idx.value % visibles.length) + 1} / {visibles.length}
+          </span>
+        </div>
+
+        {/* Flèches précédent / suivant */}
+        {visibles.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Photo précédente"
+              onClick$={() => {
+                idx.value = (idx.value - 1 + visibles.length) % visibles.length;
+              }}
+              class="glass-dark absolute top-1/2 left-2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-sm text-white opacity-0 transition group-hover/photo:opacity-100 hover:brightness-125"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              aria-label="Photo suivante"
+              onClick$={() => {
+                idx.value = (idx.value + 1) % visibles.length;
+              }}
+              class="glass-dark absolute top-1/2 right-2 flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-sm text-white opacity-0 transition group-hover/photo:opacity-100 hover:brightness-125"
+            >
+              ›
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* Pellicule de miniatures cliquables */}
+      <div class="grid grid-cols-6 gap-1.5">
+        {visibles.map((photo, i) => {
+          const active = i === idx.value % visibles.length;
+          return (
+            <button
+              key={photo.src}
+              type="button"
+              aria-label={`Afficher ${photo.titre}`}
+              onClick$={() => (idx.value = i)}
+              class={[
+                "relative aspect-[4/3] cursor-pointer overflow-hidden rounded-lg transition",
+                active
+                  ? "ring-coral scale-[1.03] ring-2"
+                  : "opacity-65 hover:opacity-100",
+              ]}
+            >
+              <img
+                src={photo.src}
+                alt=""
+                width={120}
+                height={90}
+                class="h-full w-full object-cover"
+              />
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Lightbox plein écran au clic sur la photo */}
+      {lightbox.value && (
+        <div
+          class="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          onClick$={(e, el) => {
+            if (e.target === el) lightbox.value = false;
+          }}
+        >
+          <div class="relative max-h-[86vh] max-w-4xl overflow-hidden rounded-3xl border border-white/20 bg-[#0b101b] shadow-2xl">
+            <img
+              src={courant.src}
+              alt={courant.titre}
+              width={courant.width}
+              height={courant.height}
+              class="max-h-[78vh] w-auto max-w-full object-contain"
+            />
+            <div class="flex items-center justify-between gap-4 px-5 py-3 text-white">
+              <div>
+                <p class="text-sm font-bold">{courant.titre}</p>
+                <p class="font-mono text-[11px] text-white/65">
+                  Album · {courant.album}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Fermer l'aperçu"
+                onClick$={() => (lightbox.value = false)}
+                class="cursor-pointer rounded-full bg-white/15 px-3 py-1 font-mono text-xs text-white transition hover:bg-white/30"
+              >
+                Fermer ✕
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+});
