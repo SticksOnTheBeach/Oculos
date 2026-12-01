@@ -50,3 +50,8 @@ par-dessus le `rounded-card` de la tuile. Si tu déplaces une tuile dans
 comprises.** En dessous de `lg` la grille change de forme : on garde `gap-2`
 et des tuiles entièrement arrondies, les jointures y seraient fausses.
 
+Au passage : le rognage de la mosaïque par `overflow-hidden` a été remplacé un
+temps par un fondu `mask-image`, puis annulé. Le verre
+(`glass frame rounded-card overflow-hidden`) rogne proprement aux coins
+arrondis, il n'y a rien à masquer en plus.
+
