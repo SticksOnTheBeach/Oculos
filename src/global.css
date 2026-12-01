@@ -541,3 +541,13 @@
   animation: latice-dialog-in 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .latice-dialog-box,
+  .zebo-enter,
+  .zebo-eyes,
+  .zebo-zzz,
+  .zebo-zzz-delay {
+    animation: none !important;
+  }
+}
+
