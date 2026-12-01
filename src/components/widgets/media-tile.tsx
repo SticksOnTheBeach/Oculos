@@ -18,3 +18,5 @@ type VideoProps = {
   tag?: string;
 };
 
+type Props = ImageProps | VideoProps;
+
