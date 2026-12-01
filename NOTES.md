@@ -124,3 +124,5 @@ souvent au mauvais endroit. Plus fiable : capturer la page entière avec une
 grande `--window-size`, puis recadrer en réaffichant le PNG dans une page
 `<img>` décalée en `top: -Npx`. `sips --cropOffset` est ignoré.
 
+## Choix assumés
+
