@@ -104,3 +104,8 @@ réordonnancement de la grille.
 `vite build`, il sert un hash CSS périmé (404, page sans styles). **Toujours
 redémarrer le serveur après un build.**
 
+Chrome headless avec `--virtual-time-budget` **fige les animations CSS** : une
+capture peut montrer un élément à mi-transition et `getComputedStyle().opacity`
+renvoie alors la valeur de départ. Ne pas en conclure à un bug. Vérifier en
+retirant temporairement l'animation.
+
