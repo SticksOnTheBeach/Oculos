@@ -383,3 +383,11 @@
   }
 }
 
+/* ─────────────────────────────────────────────────────────────────
+   Styles dédiés à Latice : fidèles à Style.java, MainMenuPane,
+   PlayerMenu, GamePane et WinMenuPane de la SAÉ JavaFX.
+   ───────────────────────────────────────────────────────────────── */
+.latice-retro {
+  font-family: "Courier New", var(--font-mono), monospace;
+}
+
