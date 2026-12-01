@@ -413,3 +413,9 @@
   border-color: #ffffff;
 }
 
+.latice-btn-primary:active {
+  background-color: #88b888;
+  border-color: #1a5e1a #4a9e4a #4a9e4a #1a5e1a;
+  transform: translate(1px, 1px);
+}
+
