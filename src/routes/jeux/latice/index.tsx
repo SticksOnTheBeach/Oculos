@@ -46,3 +46,11 @@ const COULEUR_TUILE: Record<Couleur, string> = {
   TEAL: "#008080",
 };
 
+/** Palette des 4 couleurs joueur du tiroir `> Options joueur` (`PlayerMenu.java`) */
+const COULEURS_JOUEUR = [
+  { id: "red", nom: "Rouge", bord: "#ff5555", pastille: "#ff2222" },
+  { id: "blue", nom: "Bleu", bord: "#55aaff", pastille: "#2266ff" },
+  { id: "green", nom: "Vert", bord: "#55ff55", pastille: "#16a34a" },
+  { id: "yellow", nom: "Jaune", bord: "#ffff55", pastille: "#facc15" },
+] as const;
+
