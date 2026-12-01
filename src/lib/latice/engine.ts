@@ -309,3 +309,5 @@ export function finDeTour(p: Partie) {
 
 // ── Adversaire ordinateur ──────────────────────────────────────────
 
+export type Coup = { r: number; c: number; tuile: Tuile; pts: number };
+
