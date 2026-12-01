@@ -17,3 +17,5 @@ export type GithubStats = {
 const TTL = 60 * 60 * 1000; // 1 h
 let cache: { at: number; data: GithubStats } | null = null;
 
+const emptyWeeks = () => Array.from({ length: 53 }, () => Array(7).fill(0));
+
