@@ -30,3 +30,11 @@ fonds des descendants en flux. `<body class="bg-...">` recouvrait donc `Aurora`
 
 ### 3. Rayons concentriques
 
+Pour qu'un écart paraisse constant entre un conteneur et son contenu :
+`rayon intérieur = rayon extérieur − bordure − padding`. La bordure d'1 px du
+verre compte. Attention : `--radius-card` **hérite**, donc un conteneur qui la
+redéfinit la transmet à ses enfants.
+À jour : plus rien à rendre concentrique dans les domaines, donc le
+`rounded-[23px]` (= `32 − 1 − 8`) qu'on lit dans de vieilles captures n'a plus
+d'objet.
+
