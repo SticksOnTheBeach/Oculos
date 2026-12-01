@@ -86,3 +86,6 @@ const voisins = (r: number, c: number): [number, number][] =>
     ([vr, vc]) => dansLePlateau(vr, vc),
   );
 
+const memeTuile = (a: Tuile, b: Tuile) =>
+  a.couleur === b.couleur && a.forme === b.forme;
+
