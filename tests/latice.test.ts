@@ -76,3 +76,10 @@ v.joueurs[0].score = 1;
 v.aJoue = true;
 t("achat refusé sans points", acheterCoup(v) === false);
 
+// Fin par cycles
+const w = nouvellePartie(false);
+w.cycle = 10;
+w.tourDe = 1;
+finDeTour(w);
+t("fin après 10 cycles", w.terminee === true);
+
