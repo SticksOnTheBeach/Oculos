@@ -126,3 +126,20 @@ grande `--window-size`, puis recadrer en réaffichant le PNG dans une page
 
 ## Choix assumés
 
+- **Latice** : JavaFX ne tourne pas dans un navigateur. `src/lib/latice/engine.ts`
+  est un portage fidèle de `Referee.java` (`~/Desktop/LaticeSAE2`). Un écart
+  volontaire : `roundCount` n'est jamais incrémenté dans le Java, donc la fin
+  par cycles ne se déclenchait jamais — on incrémente ici.
+- **Drone FPV flou, c'est voulu.** `drone-model.tsx` pose trois couches
+  d'aura (halo froid large, cœur chaud serré, ombre de contact) et un
+  `blur-[1.5px]` sur le modèle, pour qu'il appartienne à son halo au lieu de
+  s'y découper. Au-delà de ~2 px il devient illisible : c'est le seul réglage
+  à toucher. Même principe que la F1 de `car-model.tsx`, en plus serré.
+- **Animation de lancement** : navigation dans le même onglet. `window.open`
+  après 850 ms d'animation n'est plus rattaché au geste utilisateur et se fait
+  bloquer de façon imprévisible.
+- **Modèles 3D** : les `.glb` d'origine pesaient 35,8 Mo (F1) et 6,2 Mo (drone).
+  Retextureés et repackés via `sharp`. La F1 reste à 7,5 Mo, tout en géométrie
+  (249 k triangles) : la réduire demanderait `gltf-transform` (simplify +
+  meshopt), dont l'installation réseau a été refusée.
+
