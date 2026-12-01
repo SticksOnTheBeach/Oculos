@@ -440,3 +440,18 @@
   border-color: #ffffff;
 }
 
+.latice-btn-ghost {
+  font-family: "Courier New", var(--font-mono), monospace;
+  font-size: 0.875rem;
+  background-color: transparent;
+  border: 1px solid rgba(168, 216, 168, 0.4);
+  border-radius: 6px;
+  color: rgba(168, 216, 168, 0.85);
+  padding: 8px 14px;
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
