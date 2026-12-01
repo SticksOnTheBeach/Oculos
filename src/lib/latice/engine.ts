@@ -327,3 +327,15 @@ export function coupsPossibles(p: Partie): Coup[] {
   return coups.sort((a, b) => b.pts - a.pts);
 }
 
+/**
+ * IA volontairement simple : elle joue le coup le mieux payé, en départageant
+ * au hasard pour ne pas rejouer deux fois la même partie. Si aucun coup n'est
+ * possible, elle échange son rack ; sinon elle passe.
+ */
+export function coupIA(p: Partie): Coup | null {
+  const coups = coupsPossibles(p);
+  if (coups.length === 0) return null;
+  const meilleur = coups[0].pts;
+  const exaequo = coups.filter((c) => c.pts === meilleur);
+  return exaequo[Math.floor(Math.random() * exaequo.length)];
+}
