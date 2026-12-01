@@ -10,3 +10,6 @@ const LEVELS = [
   "bg-coral",
 ];
 
+const level = (n: number) =>
+  n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 10 ? 3 : 4;
+
