@@ -39,3 +39,5 @@ Pour avoir la vraie heatmap :
 
 Le token n'est lu que dans le `routeLoader$` de `src/routes/index.tsx`, qui tourne sur le serveur. Il n'arrive jamais dans le navigateur. La réponse est gardée en cache une heure (`src/lib/github.ts`).
 
+## Organisation
+
