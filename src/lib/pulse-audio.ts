@@ -100,5 +100,8 @@ export function frappeBasses(): number {
   const attaque = Math.max(0, niveau - fond);
   fond += (niveau - fond) * (1 - Math.exp(-dt / 0.35)); // ~350 ms de mémoire
 
-  return Math.min(1, attaque * 3);
+  // L'attaque donne le coup sec, le niveau entretient une respiration de
+  // fond : sans ce second terme, une basse continue et bien pleine ne
+  // produirait rigoureusement rien.
+  return Math.min(1, attaque * 5 + niveau * 0.25);
 }
