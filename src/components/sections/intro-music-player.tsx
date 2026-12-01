@@ -121,7 +121,7 @@ export const IntroMusicPlayer = component$<Props>(({ glissement }) => {
   return (
     <div
       class={[
-        "pointer-events-none fixed inset-x-0 bottom-6 z-[45] flex justify-center px-4 transition-[transform,opacity] duration-[750ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:bottom-8",
+        "pointer-events-none fixed inset-x-0 bottom-16 z-[45] flex justify-center px-4 transition-[transform,opacity] duration-[750ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:bottom-[4.5rem]",
         glissement
           ? "-translate-x-[100vw] opacity-0"
           : "translate-x-0 opacity-100",

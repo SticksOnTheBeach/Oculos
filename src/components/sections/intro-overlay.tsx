@@ -5,6 +5,7 @@ import {
   type QRL,
 } from "@builder.io/qwik";
 import { IntroMusicPlayer } from "~/components/sections/intro-music-player";
+import { IntroUnlockBar } from "~/components/sections/intro-unlock-bar";
 import {
   creerEssaimAscii,
   glyphePourLuminance,
@@ -20,9 +21,9 @@ import { calculerCadrage } from "~/lib/model3d";
 import { frappeBasses, volumeLecteur } from "~/lib/pulse-audio";
 
 type Props = {
-  /** `true` dès que l'utilisateur a cliqué sur la flèche : le rideau glisse vers la gauche. */
+  /** `true` dès que l'utilisateur a déverrouillé : le rideau glisse vers la gauche. */
   glissement: boolean;
-  /** Déclenché UNIQUEMENT au clic sur la flèche latérale. */
+  /** Déclenché UNIQUEMENT via la barre de déverrouillage iOS en bas d'écran. */
   onEntrer$: QRL<() => void>;
 };
 
@@ -224,7 +225,7 @@ export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
       camera.position.set(0, 1.25, 4.9);
-      camera.lookAt(0, -0.18, 0);
+      camera.lookAt(0, -0.26, 0);
 
       // Éclairage studio strictement monochrome pour un relief ASCII blanc net
       const ambiante = new THREE.AmbientLight(0xffffff, 0.32);
@@ -434,37 +435,8 @@ export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
       {/* Lecteur musique façon écran verrouillé iPhone */}
       <IntroMusicPlayer glissement={glissement} />
 
-      {/* Flèche latérale monochrome à droite : SEUL déclencheur de l'entrée */}
-      <div
-        class={[
-          "pointer-events-none fixed inset-y-0 right-0 z-[45] flex items-center pr-5 transition-[transform,opacity] duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:pr-10",
-          glissement
-            ? "-translate-x-[100vw] opacity-0"
-            : "translate-x-0 opacity-100",
-        ]}
-      >
-        <button
-          type="button"
-          aria-label="Entrer sur le portfolio"
-          disabled={glissement}
-          onClick$={onEntrer$}
-          class="group pointer-events-auto relative flex size-14 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/80 text-white transition duration-300 hover:scale-110 hover:border-white hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-95 motion-reduce:transition-none sm:size-16"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="size-6 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none sm:size-7"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14" />
-            <path d="m13 6 6 6-6 6" />
-          </svg>
-        </button>
-      </div>
+      {/* Barre de déverrouillage iPhone / iPad en bas : SEUL déclencheur de l'entrée */}
+      <IntroUnlockBar glissement={glissement} onEntrer$={onEntrer$} />
     </>
   );
 });
