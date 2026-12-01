@@ -123,3 +123,11 @@ function voisinsConcordants(p: Partie, r: number, c: number, t: Tuile): number {
   }).length;
 }
 
+/** `Referee.calculatePoints()` */
+export function points(p: Partie, r: number, c: number, t: Tuile): number {
+  const n = voisinsConcordants(p, r, c, t);
+  let pts = n >= 4 ? 4 : n === 3 ? 2 : n === 2 ? 1 : 0;
+  if (typeCase(r, c) === "SUN") pts += 2;
+  return pts;
+}
+
