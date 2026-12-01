@@ -5,3 +5,7 @@ Le code se lit tout seul ; ce fichier ne garde que ce qui **ne se devine pas**.
 
 ## Le projet
 
+Portfolio de Mael (BUT Informatique, IUT du Limousin). Qwik + Qwik City,
+Tailwind 4, TypeScript. Thème **clair**, glassmorphism, inspiré de camelon.app
+mais en version claire et colorée.
+
