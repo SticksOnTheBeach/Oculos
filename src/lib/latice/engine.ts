@@ -307,3 +307,5 @@ export function finDeTour(p: Partie) {
   p.message = `Au tour de ${joueur.nom}.`;
 }
 
+// ── Adversaire ordinateur ──────────────────────────────────────────
+
