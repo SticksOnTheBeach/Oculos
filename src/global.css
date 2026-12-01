@@ -537,3 +537,7 @@
   }
 }
 
+.latice-dialog-box {
+  animation: latice-dialog-in 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
