@@ -47,3 +47,6 @@ lerna-debug.log*
 
 # Captures d'écran posées à la racine pendant le travail
 /*.png
+
+# Vercel
+.vercel
