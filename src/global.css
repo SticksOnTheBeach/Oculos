@@ -175,3 +175,9 @@
   }
 }
 
+/* Texture de carrés arrondis à l'intérieur des cartes (40px) */
+@utility tiles {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect x='1' y='1' width='37' height='37' rx='6' fill='%23203052' fill-opacity='.019'/%3E%3C/svg%3E");
+  background-size: 40px 40px;
+}
+
