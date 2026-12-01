@@ -55,3 +55,5 @@ temps par un fondu `mask-image`, puis annulé. Le verre
 (`glass frame rounded-card overflow-hidden`) rogne proprement aux coins
 arrondis, il n'y a rien à masquer en plus.
 
+### 4. Qwik — réactivité et événements
+
