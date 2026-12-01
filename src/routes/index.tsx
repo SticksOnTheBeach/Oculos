@@ -93,7 +93,7 @@ export default component$(() => {
   /** Contrôles iOS/macOS : luminosité de l'écran et volume du lecteur musique */
   const brightness = useSignal(100);
   const volume = useSignal(65);
-  /** Phase d'introduction : fond noir ASCII + F1 ASCII blanc → glissement droite-gauche → site */
+  /** Phase d'introduction : fond noir ASCII + F1 ASCII blanc → déverrouillage vers le haut → site */
   const phaseIntro = useSignal<"intro" | "glissement" | "site">("intro");
   const gridRef = useSignal<HTMLDivElement>();
 
@@ -104,7 +104,8 @@ export default component$(() => {
       return;
     }
     phaseIntro.value = "glissement";
-    // Lance la gravité droite → gauche dès l'amorce du glissement (aucun saut visible)
+    // Lance la chute des widgets dès l'amorce du déverrouillage : ils tombent
+    // du haut pendant que le rideau d'intro se soulève.
     window.setTimeout(() => {
       if (gridRef.value) lancerGraviteHub(gridRef.value);
     }, 16);
@@ -135,11 +136,12 @@ export default component$(() => {
       <div
         aria-hidden={phaseIntro.value === "intro"}
         class={[
-          phaseIntro.value === "intro"
-            ? "pointer-events-none fixed inset-0 z-[43] translate-x-full overflow-hidden"
-            : phaseIntro.value === "glissement"
-              ? "pointer-events-none fixed inset-0 z-[43] translate-x-0 overflow-hidden transition-transform duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-              : "",
+          // `z-[30]`, donc SOUS le rideau d'intro (`z-[40]`) : le hub n'a plus à
+          // se déplacer, il est simplement découvert quand le rideau se
+          // soulève. Tout le mouvement vient de la chute des widgets.
+          phaseIntro.value !== "site"
+            ? "pointer-events-none fixed inset-0 z-[30] overflow-hidden"
+            : "",
         ]}
       >
         <main class="mx-auto max-w-[1400px] px-3 pt-20 pb-4 sm:px-4">
