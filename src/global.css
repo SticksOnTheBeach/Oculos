@@ -195,3 +195,7 @@
   backdrop-filter: blur(18px) saturate(185%) brightness(1.02);
 }
 
+.dark .frame::before {
+  border-color: rgb(255 255 255 / 0.09);
+}
+
