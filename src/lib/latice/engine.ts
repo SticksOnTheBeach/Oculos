@@ -36,3 +36,7 @@ export const typeCase = (r: number, c: number): TypeCase => {
   return SOLEILS.some(([sr, sc]) => sr === r && sc === c) ? "SUN" : "NORMAL";
 };
 
+/** `TileView` construit le chemin avec la 1re lettre de la couleur. */
+export const imageTuile = (t: Tuile) =>
+  `/jeux/latice/${t.forme.toLowerCase()}_${t.couleur[0].toLowerCase()}.webp`;
+
