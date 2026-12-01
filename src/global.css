@@ -594,3 +594,9 @@
   animation: zebo-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.zebo-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zebo-blink 4.6s ease-in-out infinite;
+}
+
