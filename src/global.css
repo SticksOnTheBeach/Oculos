@@ -318,3 +318,9 @@
   animation: nav-wave-twist 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.nav-bubble[data-state="closed"] {
+  animation:
+    nav-wave-twist-close 520ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    nav-bubble-float 3.8s ease-in-out 560ms infinite;
+}
+
