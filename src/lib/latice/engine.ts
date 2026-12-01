@@ -108,3 +108,10 @@ function voisinsValides(p: Partie, r: number, c: number, t: Tuile): boolean {
   return auMoinsUn;
 }
 
+/** `Referee.isValidMove()` */
+export function coupValide(p: Partie, r: number, c: number, t: Tuile): boolean {
+  if (plateauVide(p)) return r === LUNE[0] && c === LUNE[1];
+  if (p.plateau[idx(r, c)] !== null) return false;
+  return voisinsValides(p, r, c, t);
+}
+
