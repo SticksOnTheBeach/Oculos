@@ -219,3 +219,17 @@
   animation: blink 1.1s steps(1) infinite;
 }
 
+/* Les taches de couleur du fond respirent lentement */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(3%, -4%, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-3%, 3%, 0) scale(0.96);
+  }
+}
+
