@@ -115,3 +115,11 @@ export function coupValide(p: Partie, r: number, c: number, t: Tuile): boolean {
   return voisinsValides(p, r, c, t);
 }
 
+/** `Referee.countMatchingNeighbors()` */
+function voisinsConcordants(p: Partie, r: number, c: number, t: Tuile): number {
+  return voisins(r, c).filter(([vr, vc]) => {
+    const o = p.plateau[idx(vr, vc)];
+    return o != null && concordent(o, t);
+  }).length;
+}
+
