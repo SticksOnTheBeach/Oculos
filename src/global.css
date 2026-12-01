@@ -105,3 +105,32 @@
   transform: rotate(180deg);
 }
 
+/* ─────────────────────────────────────────────────────────────────
+   Le verre dépoli, version claire.
+   Le flou n'a de sens que s'il y a de la couleur derrière :
+   c'est le dégradé « aurora » du fond qui le rend visible.
+   ───────────────────────────────────────────────────────────────── */
+@utility glass {
+  background:
+    radial-gradient(
+      ellipse at 24% 0%,
+      rgb(255 255 255 / 0.34),
+      transparent 62%
+    ),
+    linear-gradient(165deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.14));
+  border: 1px solid rgb(255 255 255 / 0.8);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(16 26 46 / 0.06),
+    0 1px 2px rgb(31 45 72 / 0.04),
+    0 28px 80px -30px rgb(31 45 72 / 0.36);
+  /* Ne JAMAIS doubler avec -webkit-backdrop-filter : Lightning CSS voit un
+     doublon et n'en garde qu'une seule — en l'occurrence la préfixée, que
+     Chrome ignore. On déclare la standard, il ajoute le préfixe lui-même.
+
+     Flou modéré, pas maximal : camelon reste à blur(3.5px) pour garder son
+     fond ASCII lisible à travers les cartes. À 34px il ne restait qu'un aplat
+     gris. 16px laisse deviner la texture tout en givrant la surface. */
+  backdrop-filter: blur(16px) saturate(190%) brightness(1.04);
+}
+
