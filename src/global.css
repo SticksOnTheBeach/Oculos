@@ -364,3 +364,22 @@
     transform 420ms cubic-bezier(0.22, 1, 0.36, 1) 70ms;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .nav-bubble,
+  .nav-bubble[data-state="idle"],
+  .nav-bubble[data-state="open"],
+  .nav-bubble[data-state="closed"],
+  .nav-wrapper[data-state="open"] .nav-sheen {
+    animation: none !important;
+  }
+
+  .nav-track,
+  .nav-wrapper[data-state="open"] .nav-track,
+  .nav-items,
+  .nav-wrapper[data-state="open"] .nav-items {
+    transition: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}
+
