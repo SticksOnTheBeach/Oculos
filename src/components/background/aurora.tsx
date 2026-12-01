@@ -62,3 +62,29 @@ const BLOBS = [
   },
 ];
 
+/**
+ * Fond « aurora » : de grandes taches de couleur floues, fixes derrière la page.
+ * Rendu côté serveur (aucun JavaScript) : c'est ce qui donne au verre dépoli
+ * quelque chose à flouter et au site ses couleurs.
+ */
+export const Aurora = component$(() => (
+  <div
+    aria-hidden="true"
+    class="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-[#e3ebf8] transition-colors duration-500 motion-reduce:transition-none dark:bg-[#070b15]"
+  >
+    {BLOBS.map((b) => (
+      <div
+        key={b.class}
+        class={["drift absolute rounded-full blur-[70px]", b.class]}
+        style={{
+          background: `radial-gradient(circle at 50% 50%, ${b.color}, transparent 70%)`,
+          opacity: b.opacity,
+          animationDelay: b.delay,
+        }}
+      />
+    ))}
+
+    {/* grain, pour casser le côté « dégradé plastique » */}
+    <div class="grain absolute inset-0 opacity-[0.22] mix-blend-overlay" />
+  </div>
+));
