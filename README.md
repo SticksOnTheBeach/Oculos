@@ -41,3 +41,22 @@ Le token n'est lu que dans le `routeLoader$` de `src/routes/index.tsx`, qui tour
 
 ## Organisation
 
+```
+src/
+  data/                      ← ton contenu
+  lib/color.ts               ← calcul HEX / RGB / HSL / HSV / CMYK des cartes
+  lib/github.ts              ← appel API GitHub (serveur uniquement)
+  components/
+    bento/bento-card.tsx     ← la carte en verre de base
+    background/
+      ascii-background.tsx   ← fond de caractères qui changent
+      pixel-bloom.tsx        ← nuages de pixels derrière les domaines
+    sections/
+      nav.tsx, hero-card.tsx, domain-card.tsx, project-accordion.tsx
+    widgets/
+      clock.tsx, github-heatmap.tsx, stack-grid.tsx,
+      timeline.tsx, glitch-text.tsx, drone-wireframe.tsx
+  routes/index.tsx           ← la page (assemble tout)
+  global.css                 ← polices, utilitaires `glass`, `font-display`, `text-vertical`
+```
+
