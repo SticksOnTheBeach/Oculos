@@ -32,3 +32,8 @@ import { StackGrid } from "~/components/widgets/stack-grid";
 import { Timeline } from "~/components/widgets/timeline";
 import { ZeboNotch } from "~/components/widgets/zebo-notch";
 
+/** Tourne uniquement côté serveur : le token GitHub ne part jamais au navigateur. */
+export const useGithub = routeLoader$(async ({ env }) =>
+  getGithubStats(profile.handle, env.get("GITHUB_TOKEN")),
+);
+
