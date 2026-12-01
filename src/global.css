@@ -77,3 +77,15 @@
   }
 }
 
+/* ─────────────────────────────────────────────────────────────────
+   Titres façon « affiche » : gras, légèrement condensé, très serré.
+   (camelon.app : line-height .96 / letter-spacing -.055em)
+   ───────────────────────────────────────────────────────────────── */
+@utility font-display {
+  font-family: var(--font-sans);
+  font-weight: 820;
+  font-stretch: 84%;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+}
+
