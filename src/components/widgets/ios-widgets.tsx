@@ -5,6 +5,7 @@ import {
   useVisibleTask$,
   type Signal,
 } from "@builder.io/qwik";
+import { brancherMedia, contexte, entree } from "~/lib/pulse-audio";
 
 type Piste = {
   id: string;
