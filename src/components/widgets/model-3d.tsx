@@ -9,6 +9,14 @@ type Props = {
   coeur?: string;
   /** Texte affiché pendant le téléchargement */
   attente?: string;
+  /**
+   * Filtrage au plus proche voisin sur les textures.
+   *
+   * Indispensable pour un modèle en pixel art — une construction Minecraft par
+   * exemple : le filtrage linéaire par défaut lisse les textures 16×16 en
+   * bouillie, et tout le cachet disparaît.
+   */
+  pixelise?: boolean;
 };
 
 /**
@@ -27,6 +35,7 @@ export const Model3D = component$<Props>(
     halo = "106,53,242",
     coeur = "255,206,150",
     attente = "chargement du modèle…",
+    pixelise = false,
   }) => {
     const host = useSignal<HTMLDivElement>();
     /**
@@ -145,6 +154,21 @@ export const Model3D = component$<Props>(
               const maxDim = Math.max(size.x, size.y, size.z) || 1;
               model.position.sub(center);
               model.scale.setScalar(1.75 / maxDim);
+
+              if (pixelise) {
+                model.traverse((o) => {
+                  const mat = (o as import("three").Mesh).material;
+                  for (const m of Array.isArray(mat) ? mat : [mat]) {
+                    const tex = (
+                      m as { map?: import("three").Texture } | undefined
+                    )?.map;
+                    if (!tex) continue;
+                    tex.magFilter = THREE.NearestFilter;
+                    tex.minFilter = THREE.NearestMipmapNearestFilter;
+                    tex.needsUpdate = true;
+                  }
+                });
+              }
 
               pivot.add(model);
               pivot.rotation.x = 0.22;
