@@ -310,3 +310,7 @@
   will-change: transform;
 }
 
+.nav-bubble[data-state="idle"] {
+  animation: nav-bubble-float 3.8s ease-in-out infinite;
+}
+
