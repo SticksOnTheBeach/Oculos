@@ -14,6 +14,24 @@ let media: MediaElementAudioSourceNode | null = null;
 
 /** Moyenne glissante des basses, qui sert de référence pour détecter l'attaque. */
 let fond = 0;
+/**
+ * Volume du lecteur, 0 → 1, publié par le widget Musique.
+ *
+ * L'analyseur voit déjà un signal atténué par le volume, mais la détection
+ * d'attaque se fait par écart à une moyenne glissante : elle est donc en
+ * grande partie auto-normalisée, et un morceau joué bas déclenchait des
+ * battements aussi francs qu'à fond. Ce facteur rend le réglage explicite.
+ */
+let volumeLu = 0.7;
+
+export function definirVolumeLecteur(pct: number): void {
+  volumeLu = Math.max(0, Math.min(1, pct / 100));
+}
+
+export function volumeLecteur(): number {
+  return volumeLu;
+}
+
 /** Le contexte partagé, créé au premier appel. `null` si Web Audio manque. */
 export function contexte(): AudioContext | null {
   if (ctx) return ctx;
