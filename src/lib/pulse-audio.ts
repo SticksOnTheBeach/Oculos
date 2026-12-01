@@ -14,6 +14,8 @@ let media: MediaElementAudioSourceNode | null = null;
 
 /** Moyenne glissante des basses, qui sert de référence pour détecter l'attaque. */
 let fond = 0;
+/** Horodatage du dernier relevé, pour lisser en SECONDES et non par image. */
+let dernierReleve = 0;
 /**
  * Volume du lecteur, 0 → 1, publié par le widget Musique.
  *
@@ -87,7 +89,16 @@ export function frappeBasses(): number {
   for (let i = 1; i <= 6; i++) somme += spectre[i]; // ~47 Hz → ~280 Hz
   const niveau = somme / (6 * 255);
 
+  // La constante de temps est en SECONDES, pas par image. La bande ASCII
+  // dessine à 7 i/s au repos et à 60 pendant un battement : un facteur fixe
+  // par image faisait varier la sensibilité du simple au décuple selon la
+  // cadence, et le détecteur se calait sur n'importe quoi.
+  const t = performance.now();
+  const dt = dernierReleve ? Math.min(0.25, (t - dernierReleve) / 1000) : 0.016;
+  dernierReleve = t;
+
   const attaque = Math.max(0, niveau - fond);
-  fond = fond * 0.9 + niveau * 0.1;
+  fond += (niveau - fond) * (1 - Math.exp(-dt / 0.35)); // ~350 ms de mémoire
+
   return Math.min(1, attaque * 3);
 }
