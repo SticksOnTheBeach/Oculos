@@ -52,3 +52,16 @@ r2.plateau[4*9+5] = { couleur: "MAGENTA", forme: "BIRD" };    // partage la form
 // en 3,5 : voisin bas = MAGENTA/BIRD. Une tuile YELLOW/GECKO ne concorde pas.
 t("un voisin discordant suffit à refuser", !coupValide(r2, 3, 5, { couleur: "YELLOW", forme: "GECKO" }));
 
+// Points
+const s = nouvellePartie(false);
+s.plateau[4*9+4] = jaune;
+t("1 voisin concordant = 0 pt", points(s, 4, 5, memeForme) === 0);
+s.plateau[3*9+5] = jaune; s.plateau[5*9+5] = jaune;
+t("3 voisins concordants = 2 pts", points(s, 4, 5, jaune) === 2);
+s.plateau[4*9+6] = jaune;
+t("4 voisins concordants = 4 pts", points(s, 4, 5, jaune) === 4);
+// case soleil : +2
+const u = nouvellePartie(false);
+u.plateau[1*9+0] = jaune;   // voisin de (0,0) qui est un soleil
+t("soleil ajoute 2 pts", points(u, 0, 0, jaune) === 2);
+
