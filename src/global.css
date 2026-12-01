@@ -455,3 +455,8 @@
     color 140ms ease;
 }
 
+.latice-btn-ghost:hover {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
