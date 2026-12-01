@@ -85,3 +85,7 @@ non de la place qui reste sous l'étiquette : il dépassait par le bas d'exactem
 la hauteur de l'étiquette, et `overflow-hidden` le rognait sans rien dire. Ça
 coupait la date de l'horloge et collait le bas de « À propos » au bord.
 
+La carte est maintenant en `flex flex-col`. Un contenu qui doit la remplir
+prend `min-h-0 flex-1`, **jamais `h-full`**. Le `min-h-0` compte : sans lui un
+élément flex refuse de passer sous la taille de son contenu.
+
