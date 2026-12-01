@@ -79,3 +79,9 @@ sont posées sur les tuiles concernées — les déplacer casse le menu.
 
 ### 6. `h-full` dans une carte qui a une étiquette : déborde en silence
 
+`BentoCard` pose l'étiquette (`label`) et le contenu comme deux enfants de la
+même boîte. Un contenu en `h-full` vaut donc 100 % de la carte **entière**, et
+non de la place qui reste sous l'étiquette : il dépassait par le bas d'exactement
+la hauteur de l'étiquette, et `overflow-hidden` le rognait sans rien dire. Ça
+coupait la date de l'horloge et collait le bas de « À propos » au bord.
+
