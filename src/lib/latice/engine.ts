@@ -59,3 +59,20 @@ export type ConfigJoueur = {
 
 export const COULEUR_RACK_DEFAUT = "rgba(168,216,168,0.3)";
 
+export type Partie = {
+  /** 81 cases, index = row * 9 + col ; null si vide */
+  plateau: (Tuile | null)[];
+  joueurs: Joueur[];
+  tourDe: number;
+  /** Index du joueur ayant commencé la partie (pour compter les cycles complets) */
+  premierJoueur: number;
+  /** `Referee.havePlayed` : une seule action par tour, sauf achat */
+  aJoue: boolean;
+  /** `Referee.roundCount` */
+  cycle: number;
+  terminee: boolean;
+  gagnants: string[];
+  /** Dernier message à afficher au joueur */
+  message: string;
+};
+
