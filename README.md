@@ -37,3 +37,5 @@ Pour avoir la vraie heatmap :
 1. GitHub → Settings → Developer settings → Fine-grained tokens → nouveau token, **sans aucune permission en plus** (lecture publique seulement).
 2. `cp .env.example .env` puis colle le token.
 
+Le token n'est lu que dans le `routeLoader$` de `src/routes/index.tsx`, qui tourne sur le serveur. Il n'arrive jamais dans le navigateur. La réponse est gardée en cache une heure (`src/lib/github.ts`).
+
