@@ -39,3 +39,6 @@ const BLOBS: Blob[] = [
   { x: 0.12, y: 0.3, r: 0.1, palette: MAGENTA, speed: 0.00023, phase: 3 },
 ];
 
+const CELL = 11;
+const GAP = 2;
+
