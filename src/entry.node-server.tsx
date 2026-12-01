@@ -16,3 +16,12 @@ import { createServer } from "node:http";
 // Allow for dynamic port
 const PORT = process.env.PORT ?? 3004;
 
+// Create the Qwik City express middleware
+const { router, notFound, staticFile } = createQwikCity({
+  render,
+  qwikCityPlan,
+  static: {
+    cacheControl: "public, max-age=31536000, immutable",
+  },
+});
+
