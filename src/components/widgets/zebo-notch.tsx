@@ -11,3 +11,8 @@ import { profile } from "~/data/profile";
 type Onglet = "zebo" | "apps" | "ia" | "drop";
 type Cote = "right" | "left";
 
+type FichierDepose = {
+  nom: string;
+  taille: string;
+};
+
