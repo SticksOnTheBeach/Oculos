@@ -255,3 +255,21 @@ export function poser(p: Partie, r: number, c: number, tuile: Tuile): number | n
   return gagnes;
 }
 
+/** `ExchangeRackAction.exchangeRack()` : coûte 2 points si on a déjà joué. */
+export function echangerRack(p: Partie): boolean {
+  if (p.terminee) return false;
+  const joueur = p.joueurs[p.tourDe];
+  if (p.aJoue) {
+    if (joueur.score < 2) return false;
+    joueur.score -= 2;
+  }
+  joueur.deck.push(...joueur.rack);
+  joueur.rack = [];
+  // Le deck est remélangé, sinon on retrouverait ses propres tuiles en tête.
+  joueur.deck = melanger(joueur.deck, Math.random);
+  recharger(joueur);
+  p.aJoue = true;
+  p.message = `${joueur.nom} a échangé son rack.`;
+  return true;
+}
+
