@@ -4,6 +4,12 @@ import {
   useVisibleTask$,
   type QRL,
 } from "@builder.io/qwik";
+import {
+  glyphePourLuminance,
+  indexPixelWebGL,
+  luminancePixel,
+} from "~/lib/ascii-3d";
+import { calculerCadrage } from "~/lib/model3d";
 
 type Props = {
   /** `true` dès que l'utilisateur a cliqué sur la flèche : le rideau glisse vers la gauche. */
@@ -12,54 +18,21 @@ type Props = {
   onEntrer$: QRL<() => void>;
 };
 
-const GLYPHES_ETOILES = [
-  "·",
-  ".",
-  "+",
-  "*",
-  "✦",
-  "✧",
-  "°",
-  "×",
-  ":",
-  "~",
-  "0",
-  "1",
-];
-const COULEURS_ETOILES = [
-  "238 243 251", // blanc glacé
-  "255 110 64", // corail
-  "236 92 214", // magenta
-  "154 120 255", // violet
-  "86 178 255", // azur
-  "46 226 196", // menthe
-  "255 210 102", // or
-];
-
-type Etoile = {
-  x: number;
-  y: number;
-  ch: string;
-  taille: number;
-  couleur: string;
-  vitesse: number;
-  phase: number;
-  baseAlpha: number;
-  brillante: boolean;
-};
+const FOND_CHARS = "01.:;~+-=x*<>|/\\[]{}#_";
 
 /**
- * Écran d'introduction plein écran :
- *  - fond noir cosmique + nébuleuses colorées ;
- *  - champ d'étoiles ASCII multicolores scintillant en canvas ;
- *  - la voiture 3D (`CarModel`) tourne devant (z-[41]) ;
- *  - la flèche latérale à droite (z-[45]) est le SEUL déclencheur de la
- *    transition de glissement vers le portfolio.
+ * Écran d'introduction monochrome :
+ *  - fond noir pur (#000000), zéro lumière colorée ;
+ *  - grille d'ASCII sombre sur tout l'écran ;
+ *  - la F1 3D (/models/f1.glb) est rendue hors écran dans un petit tampon
+ *    WebGL (cols × rows) puis convertie en temps réel en ASCII blanc pur ;
+ *  - la flèche latérale à droite est l'unique déclencheur du glissement vers
+ *    le portfolio.
  */
 export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
   const canvasRef = useSignal<HTMLCanvasElement>();
 
-  // eslint-disable-next-line qwik/no-use-visible-task -- champ d'étoiles ASCII sur canvas navigateur
+  // eslint-disable-next-line qwik/no-use-visible-task -- rendu WebGL hors écran + canvas 2D ASCII
   useVisibleTask$(({ cleanup }) => {
     const el = canvasRef.value;
     const ctx = el?.getContext("2d");
@@ -69,134 +42,224 @@ export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
       "(prefers-reduced-motion: reduce)",
     ).matches;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const CELL = 10;
+
+    let stop = false;
+    let raf = 0;
+    let cols = 0;
+    let rows = 0;
     let w = 0;
     let h = 0;
-    let etoiles: Etoile[] = [];
-    let raf = 0;
+    let fondChars: string[] = [];
+    let pixels: Uint8Array = new Uint8Array(0);
+    let teardown3D: (() => void) | null = null;
+    let rendre3D: ((t: number) => boolean) | null = null;
+    let redim3D: ((c: number, r: number) => void) | null = null;
 
-    const peupler = () => {
+    const initialiserGrille = () => {
       w = window.innerWidth;
       h = window.innerHeight;
       el.width = w * dpr;
       el.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.font = `700 ${CELL}px "JetBrains Mono Variable", monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      const nb = Math.min(460, Math.max(180, Math.floor((w * h) / 4200)));
-      etoiles = Array.from({ length: nb }, () => {
-        const brillante = Math.random() < 0.24;
-        // Biais léger vers les couleurs vives tout en gardant des étoiles blanches
-        const c =
-          Math.random() < 0.34
-            ? COULEURS_ETOILES[0]
-            : COULEURS_ETOILES[
-                1 + Math.floor(Math.random() * (COULEURS_ETOILES.length - 1))
-              ];
-        return {
-          x: Math.random() * w,
-          y: Math.random() * h,
-          ch: GLYPHES_ETOILES[
-            Math.floor(Math.random() * GLYPHES_ETOILES.length)
-          ],
-          taille: brillante
-            ? 12 + Math.floor(Math.random() * 8)
-            : 9 + Math.floor(Math.random() * 5),
-          couleur: c,
-          vitesse: 0.0012 + Math.random() * 0.0032,
-          phase: Math.random() * Math.PI * 2,
-          baseAlpha: brillante
-            ? 0.55 + Math.random() * 0.4
-            : 0.22 + Math.random() * 0.45,
-          brillante,
-        };
-      });
+      cols = Math.max(24, Math.ceil(w / CELL));
+      rows = Math.max(16, Math.ceil(h / CELL));
+      fondChars = Array.from(
+        { length: cols * rows },
+        () => FOND_CHARS[(Math.random() * FOND_CHARS.length) | 0],
+      );
+      pixels = new Uint8Array(cols * rows * 4);
+      redim3D?.(cols, rows);
     };
 
-    const dessiner = (t: number) => {
-      ctx.clearRect(0, 0, w, h);
-      for (let i = 0; i < etoiles.length; i++) {
-        const s = etoiles[i];
-        const onde = reduce
-          ? 1
-          : 0.45 + 0.55 * Math.sin(t * s.vitesse + s.phase);
-        const alpha = Math.min(1, s.baseAlpha * onde);
+    const dessiner = (a3D: boolean) => {
+      // Fond noir pur, zéro lumière
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, w, h);
 
-        ctx.font = `${s.brillante ? "700" : "500"} ${s.taille}px "JetBrains Mono Variable", monospace`;
-        if (s.brillante) {
-          ctx.shadowColor = `rgb(${s.couleur} / ${alpha * 0.85})`;
-          ctx.shadowBlur = 10;
-        } else {
-          ctx.shadowBlur = 0;
+      // 1. ASCII noir / anthracite sur toute la surface (hors silhouette F1)
+      // 2. ASCII blanc pur exactement à l'emplacement 3D de la F1
+      for (let r = 0; r < rows; r++) {
+        const y = r * CELL + CELL / 2;
+        for (let c = 0; c < cols; c++) {
+          const idxCell = r * cols + c;
+          const x = c * CELL + CELL / 2;
+
+          if (a3D) {
+            const p = indexPixelWebGL(c, r, cols, rows);
+            const alpha = pixels[p + 3];
+            if (alpha > 20) {
+              const lum = luminancePixel(
+                pixels[p],
+                pixels[p + 1],
+                pixels[p + 2],
+              );
+              const ch = glyphePourLuminance(lum);
+              const opacite = 0.45 + lum * 0.55;
+              ctx.fillStyle = `rgb(255 255 255 / ${opacite.toFixed(2)})`;
+              ctx.fillText(ch, x, y);
+              continue;
+            }
+          }
+
+          // Hors F1 : ASCII sombre très discret sur fond noir pur
+          ctx.fillStyle = "#1c1c20";
+          ctx.fillText(fondChars[idxCell], x, y);
         }
-        ctx.fillStyle = `rgb(${s.couleur} / ${alpha.toFixed(3)})`;
-        ctx.fillText(s.ch, s.x, s.y);
       }
-      ctx.shadowBlur = 0;
     };
+
+    // Initialisation asynchrone de Three.js hors écran (aucun canvas WebGL affiché)
+    void (async () => {
+      const THREE = await import("three");
+      const { GLTFLoader } = await import(
+        "three/examples/jsm/loaders/GLTFLoader.js"
+      );
+      if (stop) return;
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: false,
+        alpha: true,
+        preserveDrawingBuffer: true,
+        powerPreference: "high-performance",
+      });
+      renderer.setPixelRatio(1);
+      renderer.setClearColor(0x000000, 0);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+      camera.position.set(0, 1.25, 4.9);
+      camera.lookAt(0, 0, 0);
+
+      // Éclairage studio strictement monochrome pour un relief ASCII blanc net
+      const ambiante = new THREE.AmbientLight(0xffffff, 0.32);
+      const cle = new THREE.DirectionalLight(0xffffff, 2.2);
+      cle.position.set(4, 6, 4);
+      const contre = new THREE.DirectionalLight(0xffffff, 1.4);
+      contre.position.set(-4, 2, -4);
+      const dessous = new THREE.DirectionalLight(0xffffff, 0.55);
+      dessous.position.set(0, -3, 2);
+      scene.add(ambiante, cle, contre, dessous);
+
+      // Matériau argile claire : les carrosseries carbone noires de la F1
+      // disparaîtraient sinon en luminance ASCII.
+      const argile = new THREE.MeshStandardMaterial({
+        color: 0xf4f4f4,
+        roughness: 0.65,
+        metalness: 0.1,
+      });
+
+      const pivot = new THREE.Group();
+      const tangage = new THREE.Group();
+      tangage.rotation.x = 0.24;
+      pivot.add(tangage);
+      scene.add(pivot);
+
+      redim3D = (c: number, r: number) => {
+        renderer.setSize(c, r, false);
+        camera.aspect = c / r;
+        camera.updateProjectionMatrix();
+      };
+      redim3D(cols, rows);
+
+      let pret = false;
+      const loader = new GLTFLoader();
+      loader.load(
+        "/models/f1.glb",
+        (gltf) => {
+          if (stop) return;
+          const modele = gltf.scene;
+          const box = new THREE.Box3().setFromObject(modele);
+          const { scale, position } = calculerCadrage(box.min, box.max, 3.35);
+          modele.scale.setScalar(scale);
+          modele.position.set(position.x, position.y, position.z);
+          modele.traverse((o) => {
+            const mesh = o as import("three").Mesh;
+            if (mesh.isMesh) mesh.material = argile;
+          });
+          tangage.add(modele);
+          pret = true;
+          if (reduce) {
+            pivot.rotation.y = 0.65;
+            if (rendre3D?.(0)) dessiner(true);
+          }
+        },
+        undefined,
+        () => {
+          /* modèle indisponible : on garde le fond ASCII sombre */
+        },
+      );
+
+      const gl = renderer.getContext();
+      rendre3D = (t: number) => {
+        if (!pret) return false;
+        if (!reduce) {
+          pivot.rotation.y = 0.55 + t * 0.00038;
+          pivot.position.y = Math.sin(t * 0.0012) * 0.06;
+        }
+        renderer.render(scene, camera);
+        gl.readPixels(0, 0, cols, rows, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        return true;
+      };
+
+      teardown3D = () => {
+        scene.traverse((o) => {
+          const m = o as import("three").Mesh;
+          m.geometry?.dispose();
+        });
+        argile.dispose();
+        renderer.dispose();
+      };
+    })();
 
     let dernier = 0;
     const boucle = (t: number) => {
       raf = requestAnimationFrame(boucle);
-      if (t - dernier < 33) return; // ~30 images/s fluides et légères
+      if (t - dernier < 33) return; // ~30 images/s fluides
       dernier = t;
-      dessiner(t);
+
+      // Léger renouvellement d'une poignée de glyphes du fond sombre
+      const mut = Math.max(4, (fondChars.length * 0.008) | 0);
+      for (let i = 0; i < mut; i++) {
+        const k = (Math.random() * fondChars.length) | 0;
+        fondChars[k] = FOND_CHARS[(Math.random() * FOND_CHARS.length) | 0];
+      }
+
+      const a3D = rendre3D?.(t) ?? false;
+      dessiner(a3D);
     };
 
-    peupler();
-    dessiner(0);
+    initialiserGrille();
+    dessiner(false);
     if (!reduce) raf = requestAnimationFrame(boucle);
 
-    window.addEventListener("resize", peupler);
+    window.addEventListener("resize", initialiserGrille);
     cleanup(() => {
+      stop = true;
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", peupler);
+      window.removeEventListener("resize", initialiserGrille);
+      teardown3D?.();
     });
   });
 
   return (
     <>
-      {/* Fond noir cosmique + nébuleuses colorées (derrière la voiture z-[41]) */}
+      {/* Rideau d'intro : fond noir pur + ASCII sombre partout + F1 en ASCII blanc */}
       <div
         aria-hidden="true"
         class={[
-          "pointer-events-none fixed inset-0 z-[40] overflow-hidden bg-[#04060b] transition-transform duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          "pointer-events-none fixed inset-0 z-[40] overflow-hidden bg-black transition-transform duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           glissement ? "-translate-x-full" : "translate-x-0",
         ]}
       >
-        {/* Nébuleuses colorées sur fond noir */}
-        <div class="drift absolute -top-32 -left-24 size-[46rem] rounded-full bg-[radial-gradient(circle,rgba(255,90,31,0.36),transparent_68%)] blur-[90px]" />
-        <div
-          class="drift absolute -right-24 -bottom-28 size-[48rem] rounded-full bg-[radial-gradient(circle,rgba(106,53,242,0.42),transparent_68%)] blur-[95px]"
-          style={{ animationDelay: "-8s" }}
-        />
-        <div
-          class="drift absolute top-[20%] right-[14%] size-[34rem] rounded-full bg-[radial-gradient(circle,rgba(226,61,196,0.28),transparent_68%)] blur-[85px]"
-          style={{ animationDelay: "-15s" }}
-        />
-        <div
-          class="drift absolute bottom-[12%] left-[12%] size-[36rem] rounded-full bg-[radial-gradient(circle,rgba(17,199,168,0.28),transparent_68%)] blur-[90px]"
-          style={{ animationDelay: "-5s" }}
-        />
-      </div>
-
-      {/* Filtre verre fumé / flou juste AU-DESSUS de la 3D (z-[42]) + étoiles ASCII nettes */}
-      <div
-        aria-hidden="true"
-        class={[
-          "pointer-events-none fixed inset-0 z-[42] overflow-hidden backdrop-blur-[9px] backdrop-saturate-150 transition-transform duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-          glissement ? "-translate-x-full" : "translate-x-0",
-        ]}
-      >
-        {/* Voile sombre semi-transparent + vignettage doux pour fondre la silhouette 3D */}
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(4,6,11,0.28),rgba(4,6,11,0.72)_72%)]" />
-        {/* Grain discret façon film */}
-        <div class="grain absolute inset-0 opacity-[0.18] mix-blend-overlay" />
-        {/* Étoiles ASCII colorées bien nettes par-dessus le voile flouté */}
         <canvas ref={canvasRef} class="absolute inset-0 h-full w-full" />
       </div>
 
-      {/* Bouton flèche sur le côté droit : SEUL déclencheur de l'entrée */}
+      {/* Flèche latérale monochrome à droite : SEUL déclencheur de l'entrée */}
       <div
         class={[
           "pointer-events-none fixed inset-y-0 right-0 z-[45] flex items-center pr-5 transition-[transform,opacity] duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:pr-10",
@@ -210,13 +273,8 @@ export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
           aria-label="Entrer sur le portfolio"
           disabled={glissement}
           onClick$={onEntrer$}
-          class="group pointer-events-auto relative flex size-14 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-white/10 text-white shadow-[0_0_40px_rgba(226,61,196,0.32),inset_0_1px_0_rgba(255,255,255,0.4)] backdrop-blur-xl transition duration-300 hover:scale-110 hover:border-white/55 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-95 motion-reduce:transition-none sm:size-16"
+          class="group pointer-events-auto relative flex size-14 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/80 text-white transition duration-300 hover:scale-110 hover:border-white hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:scale-95 motion-reduce:transition-none sm:size-16"
         >
-          {/* Halo pulsant discret */}
-          <span
-            aria-hidden="true"
-            class="pointer-events-none absolute -inset-1.5 animate-ping rounded-full border border-white/25 opacity-40 [animation-duration:2.8s] motion-reduce:hidden"
-          />
           <svg
             viewBox="0 0 24 24"
             fill="none"
