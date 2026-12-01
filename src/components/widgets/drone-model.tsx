@@ -200,11 +200,7 @@ export const DroneModel = component$<Props>(({ src }) => {
     // La carte est souvent au-dessus de la ligne de flottaison sur un portable :
     // sans ce report, three.js partait AVANT le premier rendu (mesuré à 184 ms
     // contre 272 ms pour le FCP). On attend que le navigateur soit au repos.
-    if (window.requestIdleCallback) {
-      repos = window.requestIdleCallback(demarrer, { timeout: 3000 });
-    } else {
-      minuteur = window.setTimeout(demarrer, 900);
-    }
+    demarrer();
   });
 
   return (
