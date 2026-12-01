@@ -241,3 +241,28 @@
   }
 }
 
+/* ─────────────────────────────────────────────────────────────────
+   Bulle de navigation : déploiement fluide avec torsion de vague
+   (couplée au filtre SVG de distorsion liquide dans nav.tsx).
+   ───────────────────────────────────────────────────────────────── */
+@keyframes nav-wave-twist {
+  0% {
+    transform: skewX(0deg) skewY(0deg) rotate(0deg) translateY(0);
+  }
+  20% {
+    transform: skewX(-6deg) skewY(1.6deg) rotate(-1.2deg) translateY(-1.5px);
+  }
+  46% {
+    transform: skewX(4.5deg) skewY(-1.3deg) rotate(0.95deg) translateY(1.5px);
+  }
+  72% {
+    transform: skewX(-2deg) skewY(0.55deg) rotate(-0.4deg) translateY(-0.6px);
+  }
+  88% {
+    transform: skewX(0.7deg) skewY(-0.2deg) rotate(0.15deg) translateY(0.2px);
+  }
+  100% {
+    transform: skewX(0deg) skewY(0deg) rotate(0deg) translateY(0);
+  }
+}
+
