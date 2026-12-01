@@ -104,10 +104,10 @@ export default component$(() => {
       return;
     }
     phaseIntro.value = "glissement";
-    // Lance la gravité + chocs entre widgets dès que le hub entre dans l'écran
+    // Lance la gravité droite → gauche dès l'amorce du glissement (aucun saut visible)
     window.setTimeout(() => {
       if (gridRef.value) lancerGraviteHub(gridRef.value);
-    }, 120);
+    }, 16);
     window.setTimeout(() => {
       phaseIntro.value = "site";
     }, 860);
