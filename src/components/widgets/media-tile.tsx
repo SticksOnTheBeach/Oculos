@@ -106,3 +106,106 @@ const ImageTile = component$<ImageProps>(({ src, alt, width, height, tag }) => {
   );
 });
 
+const VideoTile = component$<VideoProps>(({ src, label, tag }) => {
+  const videoRef = useSignal<HTMLVideoElement>();
+  const playing = useSignal(false);
+  const manualPause = useSignal(false);
+
+  // eslint-disable-next-line qwik/no-use-visible-task -- contrôle lecture vidéo selon visibilité et préférence mouvement
+  useVisibleTask$(({ cleanup }) => {
+    const el = videoRef.value;
+    if (!el) return;
+
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (reduce) {
+      el.pause();
+      playing.value = false;
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !manualPause.value) {
+          void el.play().then(
+            () => (playing.value = true),
+            () => (playing.value = false),
+          );
+        } else {
+          el.pause();
+          playing.value = false;
+        }
+      },
+      { threshold: 0.15 },
+    );
+
+    io.observe(el);
+    cleanup(() => {
+      io.disconnect();
+      el.pause();
+    });
+  });
+
+  const toggle = $(() => {
+    const el = videoRef.value;
+    if (!el) return;
+    if (el.paused) {
+      manualPause.value = false;
+      void el.play().then(
+        () => (playing.value = true),
+        () => (playing.value = false),
+      );
+    } else {
+      manualPause.value = true;
+      el.pause();
+      playing.value = false;
+    }
+  });
+
+  return (
+    <div class="group/media relative min-h-0 flex-1 overflow-hidden bg-[#0c1018]">
+      <video
+        ref={videoRef}
+        src={src}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        aria-label={label}
+        class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover/media:scale-[1.04] motion-reduce:transition-none"
+      />
+
+      {/* Légère patine sombre en bas pour la lisibilité des badges */}
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/45 to-transparent"
+      />
+
+      {tag && (
+        <span class="glass-dark pointer-events-none absolute bottom-3 left-3 rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.16em] text-white/85 uppercase">
+          {tag}
+        </span>
+      )}
+
+      <button
+        type="button"
+        onClick$={toggle}
+        aria-label={
+          playing.value ? "Mettre la vidéo en pause" : "Lire la vidéo"
+        }
+        aria-pressed={!playing.value}
+        class="glass-dark absolute right-3 bottom-3 flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.14em] text-white/90 uppercase transition hover:brightness-125 motion-reduce:transition-none"
+      >
+        <span
+          aria-hidden="true"
+          class={[
+            "size-1.5 rounded-full transition-colors",
+            playing.value ? "bg-mint" : "bg-white/45",
+          ]}
+        />
+        {playing.value ? "Pause" : "Lire"}
+      </button>
+    </div>
+  );
+});
