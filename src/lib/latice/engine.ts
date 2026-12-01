@@ -150,3 +150,8 @@ function melanger<T>(xs: T[], alea: () => number): T[] {
   return a;
 }
 
+/** `Rack.addTileFromDeck()` : on complète jusqu'à 5. */
+function recharger(j: Joueur) {
+  while (j.rack.length < 5 && j.deck.length > 0) j.rack.push(j.deck.shift()!);
+}
+
