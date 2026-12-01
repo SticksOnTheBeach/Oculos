@@ -143,3 +143,5 @@ grande `--window-size`, puis recadrer en réaffichant le PNG dans une page
   (249 k triangles) : la réduire demanderait `gltf-transform` (simplify +
   meshopt), dont l'installation réseau a été refusée.
 
+## Tests
+
