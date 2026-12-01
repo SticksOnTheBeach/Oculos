@@ -41,7 +41,7 @@ const REPOS_BATTEMENT = 170;
  *  - cliquer ou survoler la F1 déclenche la même animation d'essaim de drones
  *    ASCII que sur « MAEL » (explosion radiale, tourbillon au survol et
  *    pulsation sur les basses du lecteur musique iPhone en bas d'écran) ;
- *  - la flèche latérale à droite reste l'unique déclencheur du glissement vers
+ *  - la barre de déverrouillage en bas reste l'unique déclencheur du glissement vers
  *    le portfolio.
  */
 export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
@@ -420,8 +420,8 @@ export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
         class={[
           "fixed inset-0 z-[40] overflow-hidden bg-black transition-transform duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
           glissement
-            ? "pointer-events-none -translate-x-full"
-            : "pointer-events-auto translate-x-0",
+            ? "pointer-events-none -translate-y-full"
+            : "pointer-events-auto translate-y-0",
         ]}
       >
         <canvas
