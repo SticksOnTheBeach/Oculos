@@ -494,7 +494,7 @@ export const IosSlidersWidget = component$<{
             brightness.value = Math.max(35, brightness.value - 5);
           }
         }}
-        class="relative flex h-full cursor-ns-resize touch-none flex-col items-center justify-end overflow-hidden rounded-[26px] border border-white/55 bg-[#101a2e]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/15 dark:bg-black/40"
+        class="relative flex h-full cursor-ns-resize touch-none flex-col items-center justify-end overflow-hidden rounded-[19px] border border-white/55 bg-[#101a2e]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/15 dark:bg-black/40"
       >
         {/* Remplissage blanc qui monte depuis le bas */}
         <div
@@ -561,7 +561,7 @@ export const IosSlidersWidget = component$<{
             volume.value = Math.max(0, volume.value - 5);
           }
         }}
-        class="relative flex h-full cursor-ns-resize touch-none flex-col items-center justify-end overflow-hidden rounded-[26px] border border-white/55 bg-[#101a2e]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/15 dark:bg-black/40"
+        class="relative flex h-full cursor-ns-resize touch-none flex-col items-center justify-end overflow-hidden rounded-[19px] border border-white/55 bg-[#101a2e]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/15 dark:bg-black/40"
       >
         {/* Remplissage blanc qui monte depuis le bas */}
         <div
