@@ -22,3 +22,5 @@ export type Forme = (typeof FORMES)[number];
 export type Tuile = { couleur: Couleur; forme: Forme };
 export type TypeCase = "SUN" | "MOON" | "NORMAL";
 
+export const TAILLE = 9;
+
