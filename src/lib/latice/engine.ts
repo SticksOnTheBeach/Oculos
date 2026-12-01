@@ -17,3 +17,8 @@ export const COULEURS = ["YELLOW", "NAVY", "MAGENTA", "REDGREEN", "TEAL"] as con
 /** `SHAPE.java` */
 export const FORMES = ["FEATHER", "BIRD", "TURTLE", "FLOWER", "GECKO", "DOLPHIN"] as const;
 
+export type Couleur = (typeof COULEURS)[number];
+export type Forme = (typeof FORMES)[number];
+export type Tuile = { couleur: Couleur; forme: Forme };
+export type TypeCase = "SUN" | "MOON" | "NORMAL";
+
