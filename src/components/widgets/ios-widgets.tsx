@@ -428,3 +428,172 @@ export const IosMusicWidget = component$<{ volume: Signal<number> }>(
   },
 );
 
+/**
+ * Les deux pilules verticales iOS / macOS (Luminosité & Volume) :
+ * glisser verticalement dans chaque pilule ajuste réellement la luminosité
+ * ambiante de la page ou le volume du lecteur musique.
+ */
+export const IosSlidersWidget = component$<{
+  brightness: Signal<number>;
+  volume: Signal<number>;
+}>(({ brightness, volume }) => {
+  const dragKind = useSignal<"brightness" | "volume" | null>(null);
+
+  const majDepuisPointeur = $(
+    (e: PointerEvent, el: HTMLElement, cible: "brightness" | "volume") => {
+      const rect = el.getBoundingClientRect();
+      if (!rect.height) return;
+      const ratio = 1 - (e.clientY - rect.top) / rect.height;
+      const val = Math.round(Math.min(100, Math.max(0, ratio * 100)));
+      if (cible === "brightness") {
+        // On garde un plancher de 35 % pour ne jamais rendre l'écran noir
+        brightness.value = Math.max(35, val);
+      } else {
+        volume.value = val;
+      }
+    },
+  );
+
+  return (
+    <div class="grid min-h-[13.5rem] flex-1 grid-cols-2 gap-3 select-none">
+      {/* ── Pilule Luminosité ── */}
+      <div
+        role="slider"
+        tabIndex={0}
+        aria-label="Luminosité de l'écran"
+        aria-valuemin={35}
+        aria-valuemax={100}
+        aria-valuenow={brightness.value}
+        onPointerDown$={(e, el) => {
+          dragKind.value = "brightness";
+          el.setPointerCapture(e.pointerId);
+          void majDepuisPointeur(e, el, "brightness");
+        }}
+        onPointerMove$={(e, el) => {
+          if (dragKind.value !== "brightness") return;
+          void majDepuisPointeur(e, el, "brightness");
+        }}
+        onPointerUp$={() => (dragKind.value = null)}
+        onPointerCancel$={() => (dragKind.value = null)}
+        onKeyDown$={(e) => {
+          if (e.key === "ArrowUp" || e.key === "ArrowRight") {
+            brightness.value = Math.min(100, brightness.value + 5);
+          } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
+            brightness.value = Math.max(35, brightness.value - 5);
+          }
+        }}
+        class="relative flex h-full cursor-ns-resize touch-none flex-col items-center justify-end overflow-hidden rounded-[26px] border border-white/55 bg-[#101a2e]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/15 dark:bg-black/40"
+      >
+        {/* Remplissage blanc qui monte depuis le bas */}
+        <div
+          style={{ height: `${brightness.value}%` }}
+          class="pointer-events-none absolute inset-x-0 bottom-0 bg-white/95 transition-[height] duration-75 ease-out motion-reduce:transition-none"
+        />
+
+        {/* Pourcentage discret en haut */}
+        <span class="pointer-events-none absolute top-3 z-10 font-mono text-[10px] font-bold text-white/85 tabular-nums mix-blend-difference">
+          {brightness.value}%
+        </span>
+
+        {/* Icône Soleil jaune/ambre façon iOS */}
+        <div class="pointer-events-none relative z-10 mb-4 flex flex-col items-center gap-1">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#f59e0b"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            style={{
+              transform: `scale(${(0.85 + (brightness.value / 100) * 0.25).toFixed(2)})`,
+            }}
+            class="size-6 transition-transform duration-150"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" fill="#fbbf24" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+        </div>
+      </div>
+
+      {/* ── Pilule Volume ── */}
+      <div
+        role="slider"
+        tabIndex={0}
+        aria-label="Volume audio"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={volume.value}
+        onPointerDown$={(e, el) => {
+          dragKind.value = "volume";
+          el.setPointerCapture(e.pointerId);
+          void majDepuisPointeur(e, el, "volume");
+        }}
+        onPointerMove$={(e, el) => {
+          if (dragKind.value !== "volume") return;
+          void majDepuisPointeur(e, el, "volume");
+        }}
+        onPointerUp$={() => (dragKind.value = null)}
+        onPointerCancel$={() => (dragKind.value = null)}
+        onKeyDown$={(e) => {
+          if (e.key === "ArrowUp" || e.key === "ArrowRight") {
+            volume.value = Math.min(100, volume.value + 5);
+          } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
+            volume.value = Math.max(0, volume.value - 5);
+          }
+        }}
+        class="relative flex h-full cursor-ns-resize touch-none flex-col items-center justify-end overflow-hidden rounded-[26px] border border-white/55 bg-[#101a2e]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/15 dark:bg-black/40"
+      >
+        {/* Remplissage blanc qui monte depuis le bas */}
+        <div
+          style={{ height: `${volume.value}%` }}
+          class="pointer-events-none absolute inset-x-0 bottom-0 bg-white/95 transition-[height] duration-75 ease-out motion-reduce:transition-none"
+        />
+
+        <span class="pointer-events-none absolute top-3 z-10 font-mono text-[10px] font-bold text-white/85 tabular-nums mix-blend-difference">
+          {volume.value}%
+        </span>
+
+        {/* Icône Haut-parleur cyan façon iOS */}
+        <div class="pointer-events-none relative z-10 mb-4 flex flex-col items-center gap-1">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#0ea5e9"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-6"
+            aria-hidden="true"
+          >
+            <polygon
+              points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"
+              fill="#38bdf8"
+            />
+            {volume.value === 0 ? (
+              <>
+                <line x1="22" y1="9" x2="16" y2="15" />
+                <line x1="16" y1="9" x2="22" y2="15" />
+              </>
+            ) : (
+              <>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                {volume.value > 50 && (
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                )}
+              </>
+            )}
+          </svg>
+        </div>
+      </div>
+    </div>
+  );
+});
+
