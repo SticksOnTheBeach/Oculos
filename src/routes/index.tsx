@@ -5,6 +5,7 @@ import { profile, timeline } from "~/data/profile";
 import { domains, projects } from "~/data/projects";
 import { stack } from "~/data/stack";
 import { getGithubStats } from "~/lib/github";
+import { lancerGraviteHub } from "~/lib/hub-gravity";
 
 import { AsciiBackground } from "~/components/background/ascii-background";
 import { AsciiWord } from "~/components/widgets/ascii-word";
@@ -95,6 +96,7 @@ export default component$(() => {
   /** Phase d'introduction : fond noir étoilé + F1 → glissement droite-gauche → site */
   const phaseIntro = useSignal<"intro" | "glissement" | "site">("intro");
   const enIntro = useSignal(true);
+  const gridRef = useSignal<HTMLDivElement>();
 
   const entrerSite = $(() => {
     if (phaseIntro.value !== "intro") return;
@@ -104,6 +106,10 @@ export default component$(() => {
       return;
     }
     phaseIntro.value = "glissement";
+    // Lance la gravité + chocs entre widgets dès que le hub entre dans l'écran
+    window.setTimeout(() => {
+      if (gridRef.value) lancerGraviteHub(gridRef.value);
+    }, 120);
     window.setTimeout(() => {
       phaseIntro.value = "site";
       enIntro.value = false;
@@ -140,7 +146,10 @@ export default component$(() => {
         ]}
       >
         <main class="mx-auto max-w-[1400px] px-3 pt-20 pb-4 sm:px-4">
-          <div class="grid grid-cols-1 gap-2 md:grid-cols-6 lg:auto-rows-[minmax(9.5rem,auto)] lg:grid-cols-12">
+          <div
+            ref={gridRef}
+            class="grid grid-cols-1 gap-2 md:grid-cols-6 lg:auto-rows-[minmax(9.5rem,auto)] lg:grid-cols-12"
+          >
             {/* ── Identité ──────────────────────────────────────────────── */}
             <BentoCard
               id="profil"
