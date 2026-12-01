@@ -16,6 +16,7 @@ let media: MediaElementAudioSourceNode | null = null;
 let fond = 0;
 /** Horodatage du dernier relevé, pour lisser en SECONDES et non par image. */
 let dernierReleve = 0;
+
 /**
  * Volume du lecteur, 0 → 1, publié par le widget Musique.
  *
