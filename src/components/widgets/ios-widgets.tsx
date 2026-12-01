@@ -254,6 +254,7 @@ export const IosMusicWidget = component$<{ volume: Signal<number> }>(
       if (p.src && audio) {
         audio.src = p.src;
         audio.volume = volume.value / 100;
+        brancherMedia(audio);
         void audio.play().then(
           () => (lecture.value = true),
           () => (lecture.value = false),
