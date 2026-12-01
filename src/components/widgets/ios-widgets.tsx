@@ -126,3 +126,53 @@ function arreterSynth() {
   synthOscs = [];
 }
 
+function demarrerSynth(accords: number[][], volumePct: number) {
+  arreterSynth();
+  const AudioCtx = window.AudioContext;
+  if (!AudioCtx) return;
+  if (!synthCtx) synthCtx = new AudioCtx();
+  if (synthCtx.state === "suspended") void synthCtx.resume();
+
+  if (!synthGain) {
+    synthGain = synthCtx.createGain();
+    synthGain.connect(synthCtx.destination);
+  }
+  synthGain.gain.setTargetAtTime(
+    (volumePct / 100) * 0.14,
+    synthCtx.currentTime,
+    0.08,
+  );
+
+  let step = 0;
+  const jouerAccord = () => {
+    if (!synthCtx || !synthGain) return;
+    for (const osc of synthOscs) {
+      try {
+        osc.stop();
+        osc.disconnect();
+      } catch {
+        /* ignore */
+      }
+    }
+    synthOscs = [];
+    const notes = accords[step % accords.length];
+    step += 1;
+    const filter = synthCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 920;
+    filter.connect(synthGain);
+
+    for (const freq of notes) {
+      const osc = synthCtx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      osc.connect(filter);
+      osc.start();
+      synthOscs.push(osc);
+    }
+  };
+
+  jouerAccord();
+  synthTimer = window.setInterval(jouerAccord, 2800);
+}
+
