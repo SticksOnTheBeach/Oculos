@@ -100,3 +100,7 @@ réordonnancement de la grille.
 
 ### 8. Tester le rendu
 
+`vite preview` garde en mémoire le bundle SSR chargé au démarrage : après un
+`vite build`, il sert un hash CSS périmé (404, page sans styles). **Toujours
+redémarrer le serveur après un build.**
+
