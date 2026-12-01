@@ -110,3 +110,19 @@ let synthGain: GainNode | null = null;
 let synthTimer: number | null = null;
 let synthOscs: OscillatorNode[] = [];
 
+function arreterSynth() {
+  if (synthTimer !== null) {
+    window.clearInterval(synthTimer);
+    synthTimer = null;
+  }
+  for (const osc of synthOscs) {
+    try {
+      osc.stop();
+      osc.disconnect();
+    } catch {
+      /* déjà arrêté */
+    }
+  }
+  synthOscs = [];
+}
+
