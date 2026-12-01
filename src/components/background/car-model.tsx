@@ -1,16 +1,9 @@
-import {
-  component$,
-  useSignal,
-  useVisibleTask$,
-  type Signal,
-} from "@builder.io/qwik";
+import { component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
 import { calculerCadrage } from "~/lib/model3d";
 
 type Props = {
   /** Chemin du .glb dans /public (ex. "/models/f1.glb") */
   src: string;
-  /** `true` pendant l'écran d'intro : la voiture passe au premier plan, nette et chargée sans délai. */
-  enIntro?: Signal<boolean>;
 };
 
 /**
@@ -29,7 +22,7 @@ type Props = {
  * plein écran, un EffectComposer coûterait bien plus cher pour un rendu
  * guère différent une fois le tout vu à travers le verre dépoli.
  */
-export const CarModel = component$<Props>(({ src, enIntro }) => {
+export const CarModel = component$<Props>(({ src }) => {
   const host = useSignal<HTMLDivElement>();
 
   // eslint-disable-next-line qwik/no-use-visible-task -- WebGL : navigateur uniquement
@@ -51,8 +44,10 @@ export const CarModel = component$<Props>(({ src, enIntro }) => {
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const tactile = window.matchMedia("(pointer: coarse)").matches;
-    if (tactile && !enIntro?.value) return;
+    const petitEcran = window.matchMedia(
+      "(max-width: 900px), (pointer: coarse)",
+    ).matches;
+    if (petitEcran) return;
 
     // Connexion lente ou mode « économiseur de données » : on s'abstient tout
     // simplement. Le fond garde son aura en CSS, la scène 3D n'est qu'un
@@ -194,26 +189,18 @@ export const CarModel = component$<Props>(({ src, enIntro }) => {
         };
       })();
 
-    // En mode intro la voiture est le sujet principal : on la charge tout de
-    // suite. Sinon on attend que le navigateur soit au repos.
-    if (enIntro?.value) {
-      demarrer();
-    } else if (window.requestIdleCallback) {
+    // On attend que le navigateur soit au repos avant de charger la scène de fond.
+    if (window.requestIdleCallback) {
       repos = window.requestIdleCallback(demarrer, { timeout: 4000 });
     } else {
       minuteur = window.setTimeout(demarrer, 1200);
     }
   });
 
-  const vedette = enIntro?.value ?? false;
-
   return (
     <div
       aria-hidden="true"
-      class={[
-        "pointer-events-none fixed inset-0 overflow-hidden",
-        vedette ? "z-[41]" : "-z-[15]",
-      ]}
+      class="pointer-events-none fixed inset-0 -z-[15] overflow-hidden"
     >
       {/* L'aura. Centrée par `inset-0 m-auto` et non par `-translate-1/2` :
           `drift` anime `transform`, il écraserait le centrage. */}
@@ -222,14 +209,9 @@ export const CarModel = component$<Props>(({ src, enIntro }) => {
           donne l'impression que la lumière sort de la voiture. */}
       <div class="absolute inset-0 m-auto size-[34rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,120,0.55),rgba(255,90,31,0.3)_45%,transparent_70%)] blur-[60px]" />
 
-      {/* Adoucie en intro pour se fondre dans le filtre, puis plus floutée en fond. */}
-      <div
-        ref={host}
-        class={[
-          "absolute inset-0 h-full w-full transition-[filter,opacity] duration-700 motion-reduce:transition-none",
-          vedette ? "opacity-80 blur-[4px]" : "opacity-100 blur-[7px]",
-        ]}
-      />
+      {/* Floutée pour se fondre dans l'aura plutôt que de s'y découper au
+          couteau : le verre des cartes ajoute encore le sien par-dessus. */}
+      <div ref={host} class="absolute inset-0 h-full w-full blur-[7px]" />
     </div>
   );
 });

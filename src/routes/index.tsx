@@ -93,16 +93,14 @@ export default component$(() => {
   /** Contrôles iOS/macOS : luminosité de l'écran et volume du lecteur musique */
   const brightness = useSignal(100);
   const volume = useSignal(65);
-  /** Phase d'introduction : fond noir étoilé + F1 → glissement droite-gauche → site */
+  /** Phase d'introduction : fond noir ASCII + F1 ASCII blanc → glissement droite-gauche → site */
   const phaseIntro = useSignal<"intro" | "glissement" | "site">("intro");
-  const enIntro = useSignal(true);
   const gridRef = useSignal<HTMLDivElement>();
 
   const entrerSite = $(() => {
     if (phaseIntro.value !== "intro") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       phaseIntro.value = "site";
-      enIntro.value = false;
       return;
     }
     phaseIntro.value = "glissement";
@@ -112,7 +110,6 @@ export default component$(() => {
     }, 120);
     window.setTimeout(() => {
       phaseIntro.value = "site";
-      enIntro.value = false;
     }, 860);
   });
 
@@ -123,7 +120,7 @@ export default component$(() => {
   return (
     <>
       <Aurora />
-      <CarModel src="/models/f1.glb" enIntro={enIntro} />
+      <CarModel src="/models/f1.glb" />
       <AsciiBackground />
 
       {phaseIntro.value !== "site" && (
