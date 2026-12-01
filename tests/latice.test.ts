@@ -23,3 +23,10 @@ t("60 tuiles réparties", p.joueurs[0].deck.length + p.joueurs[0].rack.length
 t("rack de 5", p.joueurs[0].rack.length === 5 && p.joueurs[1].rack.length === 5);
 t("plateau vide", p.plateau.every(c => c === null));
 
+// Premier coup : uniquement au centre
+const t0 = p.joueurs[0].rack[0];
+t("1er coup hors centre refusé", !coupValide(p, 0, 0, t0));
+t("1er coup au centre accepté", coupValide(p, 4, 4, t0));
+t("pose hors centre renvoie null", poser(p, 3, 3, t0) === null);
+t("pose au centre accepte", poser(p, 4, 4, t0) !== null);
+
