@@ -5,3 +5,5 @@
  * - `domains`   → les tuiles de couleur de la section Domaines
  */
 
+export type DomainId = "secu" | "systeme" | "embarque" | "web" | "apps";
+
