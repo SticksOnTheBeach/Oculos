@@ -91,3 +91,10 @@ prend `min-h-0 flex-1`, **jamais `h-full`**. Le `min-h-0` compte : sans lui un
 
 ### 7. Grille CSS : le placement automatique suit l'ordre du DOM
 
+Le curseur de placement avance dans l'ordre des enfants. Une tuile large
+glissée trop tôt ne tient pas dans les colonnes qui restent sur la rangée en
+cours, et repousse tout d'une rangée entière. Déjà payé une fois : un bloc de
+7 colonnes écrit avant « À propos » (5 colonnes, 2 rangées) envoyait ce
+dernier une rangée trop bas. Vérifier la page en entier après tout
+réordonnancement de la grille.
+
