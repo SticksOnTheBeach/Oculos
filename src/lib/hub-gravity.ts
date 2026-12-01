@@ -36,25 +36,25 @@ function smoothstep(x: number, a: number, b: number): number {
 /**
  * Initialise les corps physiques à partir des rectangles cibles des widgets.
  *
- * Tous les widgets arrivent lancés à pleine vitesse depuis la droite (`x > 0`,
- * `vx << 0`), légèrement échelonnés selon leur colonne (`homeX`) : ceux de
- * gauche percutent le bord gauche en premier et rebondissent, puis ceux de
- * droite viennent leur rentrer dedans en carambolage avant de se replacer.
+ * Tous les widgets tombent du haut (`y < 0`, `vy > 0`), échelonnés selon leur
+ * rangée (`homeY`) : ceux du haut se posent les premiers, puis ceux du dessous
+ * arrivent et se cognent à eux avant que chacun ne se cale dans sa case.
+ *
+ * Le départ est d'autant plus haut que la rangée est basse — sans ça, la
+ * rangée du bas se poserait avant celle du haut et la chute se lirait à
+ * l'envers.
  */
 export function creerCorps(rects: Rect[]): Corps[] {
-  const maxHomeX = rects.reduce((m, r) => Math.max(m, r.x), 1);
+  const maxHomeY = rects.reduce((m, r) => Math.max(m, r.y), 1);
 
   return rects.map((r, i) => {
-    const ratioCol = r.x / Math.max(1, maxHomeX);
-    // Décalage vers la droite croissant par colonne : la tête percute le mur
-    // gauche vers ~320 ms (à l'arrivée du hub), puis les colonnes suivantes
-    // viennent s'encastrer dedans en chaîne (~400 ms puis ~480 ms).
-    const departX = 420 + ratioCol * 540 + alea(i, 1) * 70;
-    const decalageY = (alea(i, 2) - 0.5) * 18;
-    const vitesseX = -(25 + ratioCol * 17 + alea(i, 3) * 5);
-    const vitesseY = (alea(i, 4) - 0.5) * 2.2;
-    // Légère inclinaison vers l'avant dans le sens de la course (droite -> gauche)
-    const rot = -(2.5 + alea(i, 5) * 4);
+    const ratioRangee = r.y / Math.max(1, maxHomeY);
+    const departY = -(420 + ratioRangee * 540 + alea(i, 1) * 70);
+    const decalageX = (alea(i, 2) - 0.5) * 18;
+    const vitesseY = 25 + ratioRangee * 17 + alea(i, 3) * 5;
+    const vitesseX = (alea(i, 4) - 0.5) * 2.2;
+    // Légère inclinaison, comme un objet qui bascule en tombant
+    const rot = (alea(i, 5) - 0.5) * 7;
     const surface = Math.max(1, r.w * r.h);
 
     return {
@@ -62,8 +62,8 @@ export function creerCorps(rects: Rect[]): Corps[] {
       homeY: r.y,
       w: r.w,
       h: r.h,
-      x: departX,
-      y: decalageY,
+      x: decalageX,
+      y: departY,
       vx: vitesseX,
       vy: vitesseY,
       rot,
@@ -149,8 +149,8 @@ export function resoudreCollision(
 /**
  * Avance la simulation d'un pas (`dt` en unités de frame 60 Hz, `elapsedMs`
  * temps écoulé depuis le départ).
- *  - 0 → 520 ms : élan latéral droite → gauche, freinage brutal contre le mur
- *    de gauche (`homeX + x = -18`) et chocs en chaîne entre widgets ;
+ *  - 0 → 520 ms : chute accélérée depuis le haut, atterrissage sur la case
+ *    (`y = 0`) avec rebond, et chocs entre widgets voisins ;
  *  - 460 → 1750 ms : aimantation progressive vers la case finale (0, 0, 0°).
  * Renvoie `true` tant que le système est encore en mouvement.
  */
@@ -159,23 +159,25 @@ export function stepGravite(
   dt: number,
   elapsedMs: number,
 ): boolean {
-  const poidsMur = 1 - smoothstep(elapsedMs, 680, 1020);
+  const poidsSol = 1 - smoothstep(elapsedMs, 680, 1020);
   const aimant = smoothstep(elapsedMs, 580, 1120);
   const poidsChocs = 1 - smoothstep(elapsedMs, 860, 1340);
 
-  // En vol (0 → 580 ms) : très peu de frottement pour garder la vitesse d'impact
-  // et laisser les widgets rebondir franchement au lieu de rester collés au mur.
-  const kRessortX = aimant * 0.145;
-  const kRessortY = 0.025 + aimant * 0.125;
+  // En vol (0 → 580 ms) : très peu de frottement pour garder la vitesse
+  // d'impact et laisser les widgets rebondir franchement sur leur case.
+  const kRessortX = 0.025 + aimant * 0.125;
+  const kRessortY = aimant * 0.145;
   const amort = Math.pow(0.978 - aimant * 0.195, dt);
   const amortRot = Math.pow(0.88 - aimant * 0.11, dt);
-  const murGauche = -20;
+  // Gravité vers le bas, coupée dès que l'aimant prend la main — sinon elle
+  // lutterait contre le rappel et les widgets se caleraient trop bas.
+  const g = 1.15 * (1 - aimant);
 
   for (let i = 0; i < corps.length; i++) {
     const c = corps[i];
 
     c.vx += -c.x * kRessortX * dt;
-    c.vy += -c.y * kRessortY * dt;
+    c.vy += -c.y * kRessortY * dt + g * dt;
     c.vRot += -c.rot * (0.045 + aimant * 0.13) * dt;
 
     c.vx *= amort;
@@ -186,13 +188,12 @@ export function stepGravite(
     c.y += c.vy * dt;
     c.rot = Math.max(-11, Math.min(11, c.rot + c.vRot * dt));
 
-    // Butée brusque à gauche : les widgets de tête se font stopper net puis
-    // rebondissent vers la droite pendant que les suivants leur rentrent dedans.
-    const bordGauche = c.homeX + c.x;
-    if (poidsMur > 0.08 && bordGauche < murGauche && c.vx < 0) {
-      const impact = Math.abs(c.vx);
-      c.x = murGauche - c.homeX;
-      c.vx = impact * (0.58 * poidsMur);
+    // Atterrissage : la case fait office de sol. Le widget est stoppé net puis
+    // renvoyé vers le haut, pendant que ses voisins arrivent dessus.
+    if (poidsSol > 0.08 && c.y > 0 && c.vy > 0) {
+      const impact = Math.abs(c.vy);
+      c.y = 0;
+      c.vy = -impact * (0.58 * poidsSol);
       c.vRot += (i % 2 === 0 ? -1 : 1) * Math.min(3.2, impact * 0.14);
     }
   }
@@ -206,13 +207,13 @@ export function stepGravite(
           resoudreCollision(corps[i], corps[j], rest);
         }
       }
-      // Maintien de la butée gauche si un choc arrière repousse la carte de tête
-      if (poidsMur > 0.08) {
+      // Maintien du sol si un choc venu du dessus renfonce une carte posée
+      if (poidsSol > 0.08) {
         for (let i = 0; i < corps.length; i++) {
           const c = corps[i];
-          if (c.homeX + c.x < murGauche) {
-            c.x = murGauche - c.homeX;
-            if (c.vx < 0) c.vx = -c.vx * (0.52 * poidsMur);
+          if (c.y > 0) {
+            c.y = 0;
+            if (c.vy > 0) c.vy = -c.vy * (0.52 * poidsSol);
           }
         }
       }
