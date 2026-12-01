@@ -206,13 +206,15 @@ export function abonnerLecteur(fn: Ecouteur): () => void {
   };
 }
 
-export function reglerVolume(volumePct: number): void {
-  const v = Math.round(Math.min(100, Math.max(0, volumePct)));
+export function reglerVolume(volumePct: number, notifier = true): void {
+  const brut = Math.min(100, Math.max(0, volumePct));
+  const v = Math.round(brut);
+  const change = v !== etat.volume;
   etat.volume = v;
-  if (audioEl) audioEl.volume = v / 100;
-  majVolumeSynth(v);
-  definirVolumeLecteur(v);
-  emettre();
+  if (audioEl) audioEl.volume = brut / 100;
+  majVolumeSynth(brut);
+  definirVolumeLecteur(brut);
+  if (notifier && change) emettre();
 }
 
 export function lancerPiste(idx: number, demarrer: boolean): void {

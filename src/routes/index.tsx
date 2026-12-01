@@ -441,15 +441,11 @@ export default component$(() => {
         <ZeboNotch onClose$={() => (zeboActif.value = false)} />
       )}
 
-      {brightness.value < 100 && (
-        <div
-          aria-hidden="true"
-          style={{
-            opacity: ((100 - brightness.value) / 100) * 0.72,
-          }}
-          class="pointer-events-none fixed inset-0 z-[60] bg-black transition-opacity duration-100"
-        />
-      )}
+      <div
+        aria-hidden="true"
+        style={{ opacity: "var(--screen-dim, 0)" }}
+        class="pointer-events-none fixed inset-0 z-[60] bg-black"
+      />
     </>
   );
 });

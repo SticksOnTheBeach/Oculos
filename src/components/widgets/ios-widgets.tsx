@@ -1,5 +1,4 @@
 import {
-  $,
   component$,
   useSignal,
   useVisibleTask$,
@@ -232,51 +231,188 @@ export const IosMusicWidget = component$<{ volume: Signal<number> }>(
 
 /**
  * Les deux pilules verticales iOS / macOS (Luminosité & Volume) :
- * glisser verticalement dans chaque pilule ajuste réellement la luminosité
- * ambiante de la page ou le volume du lecteur musique.
+ * pilotées en natif (pointer capture synchrone + GPU `scaleY` en flottant +
+ * variable CSS `--screen-dim`) pour un suivi 120 i/s sans latence ni re-rendu
+ * de la grille pendant le glisser, avec léger étirement élastique aux bornes.
  */
 export const IosSlidersWidget = component$<{
   brightness: Signal<number>;
   volume: Signal<number>;
 }>(({ brightness, volume }) => {
-  const dragKind = useSignal<"brightness" | "volume" | null>(null);
+  const brightTrackRef = useSignal<HTMLDivElement>();
+  const brightFillRef = useSignal<HTMLDivElement>();
+  const brightPctRef = useSignal<HTMLSpanElement>();
+  const brightIconRef = useSignal<SVGSVGElement>();
 
-  const majDepuisPointeur = $(
-    (e: PointerEvent, el: HTMLElement, cible: "brightness" | "volume") => {
-      const rect = el.getBoundingClientRect();
-      if (!rect.height) return;
-      const ratio = 1 - (e.clientY - rect.top) / rect.height;
-      const val = Math.round(Math.min(100, Math.max(0, ratio * 100)));
-      if (cible === "brightness") {
-        // On garde un plancher de 35 % pour ne jamais rendre l'écran noir
-        brightness.value = Math.max(35, val);
-      } else {
-        volume.value = val;
+  const volTrackRef = useSignal<HTMLDivElement>();
+  const volFillRef = useSignal<HTMLDivElement>();
+  const volPctRef = useSignal<HTMLSpanElement>();
+
+  // eslint-disable-next-line qwik/no-use-visible-task -- interactions pointeur natives 60-120 i/s sans latence QRL
+  useVisibleTask$(({ cleanup }) => {
+    const bTrack = brightTrackRef.value;
+    const bFill = brightFillRef.value;
+    const bPct = brightPctRef.value;
+    const bIcon = brightIconRef.value;
+    const vTrack = volTrackRef.value;
+    const vFill = volFillRef.value;
+    const vPct = volPctRef.value;
+    if (!bTrack || !bFill || !vTrack || !vFill) return;
+
+    const appliquerLuminosite = (val: number, drag: boolean) => {
+      const clamped = Math.min(100, Math.max(35, val));
+      bFill.style.transition = drag
+        ? "none"
+        : "transform 160ms cubic-bezier(0.22,1,0.36,1)";
+      bFill.style.transform = `scaleY(${(clamped / 100).toFixed(4)})`;
+      if (bPct) bPct.textContent = `${Math.round(clamped)}%`;
+      if (bIcon) {
+        bIcon.style.transform = `scale(${(0.85 + (clamped / 100) * 0.25).toFixed(3)})`;
       }
-    },
-  );
+      const dim = (((100 - clamped) / 100) * 0.72).toFixed(4);
+      document.documentElement.style.setProperty("--screen-dim", dim);
+      return clamped;
+    };
+
+    const appliquerVolume = (val: number, drag: boolean) => {
+      const clamped = Math.min(100, Math.max(0, val));
+      vFill.style.transition = drag
+        ? "none"
+        : "transform 160ms cubic-bezier(0.22,1,0.36,1)";
+      vFill.style.transform = `scaleY(${(clamped / 100).toFixed(4)})`;
+      if (vPct) vPct.textContent = `${Math.round(clamped)}%`;
+      // Pendant le glisser on met à jour l'audio en continu sans déclencher de re-rendu
+      reglerVolume(clamped, !drag);
+      return clamped;
+    };
+
+    const attacherPilule = (
+      track: HTMLDivElement,
+      min: number,
+      appliquer: (val: number, drag: boolean) => number,
+      valider: (val: number) => void,
+    ) => {
+      let actif = false;
+      let rect: DOMRect | null = null;
+      let courant = min;
+
+      const maj = (clientY: number, drag: boolean) => {
+        if (!rect || !rect.height) return;
+        const ratio = 1 - (clientY - rect.top) / rect.height;
+        courant = appliquer(ratio * 100, drag);
+
+        // Léger étirement élastique façon Centre de contrôle iOS si on tire au-delà des bornes
+        const exces = ratio > 1 ? ratio - 1 : ratio < 0 ? ratio : 0;
+        if (Math.abs(exces) > 0.01) {
+          const etir = Math.min(0.055, Math.abs(exces) * 0.14);
+          const origine = exces > 0 ? "bottom" : "top";
+          track.style.transformOrigin = origine;
+          track.style.transition = "none";
+          track.style.transform = `scaleY(${(1 + etir).toFixed(4)}) scaleX(${(1 - etir * 0.45).toFixed(4)})`;
+        } else {
+          track.style.transform = "";
+        }
+      };
+
+      const onDown = (e: PointerEvent) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        actif = true;
+        rect = track.getBoundingClientRect();
+        try {
+          track.setPointerCapture(e.pointerId);
+        } catch {
+          /* ignore */
+        }
+        maj(e.clientY, true);
+      };
+
+      const onMove = (e: PointerEvent) => {
+        if (!actif) return;
+        maj(e.clientY, true);
+      };
+
+      const relacher = () => {
+        if (!actif) return;
+        actif = false;
+        rect = null;
+        track.style.transition = "transform 220ms cubic-bezier(0.22,1,0.36,1)";
+        track.style.transform = "";
+        const arrondi = Math.round(courant);
+        appliquer(arrondi, false);
+        valider(arrondi);
+      };
+
+      track.addEventListener("pointerdown", onDown);
+      track.addEventListener("pointermove", onMove);
+      track.addEventListener("pointerup", relacher);
+      track.addEventListener("pointercancel", relacher);
+
+      return () => {
+        track.removeEventListener("pointerdown", onDown);
+        track.removeEventListener("pointermove", onMove);
+        track.removeEventListener("pointerup", relacher);
+        track.removeEventListener("pointercancel", relacher);
+      };
+    };
+
+    appliquerLuminosite(brightness.value, false);
+    appliquerVolume(volume.value, false);
+
+    const stopB = attacherPilule(
+      bTrack,
+      35,
+      appliquerLuminosite,
+      (v) => (brightness.value = v),
+    );
+    const stopV = attacherPilule(vTrack, 0, appliquerVolume, (v) => {
+      volume.value = v;
+      reglerVolume(v, true);
+    });
+
+    // Synchronise aussi si le volume change depuis le lecteur d'intro
+    const stopAudio = abonnerLecteur((e) => {
+      if (volume.value !== e.volume) volume.value = e.volume;
+      vFill.style.transition = "transform 120ms ease-out";
+      vFill.style.transform = `scaleY(${(e.volume / 100).toFixed(4)})`;
+      if (vPct) vPct.textContent = `${e.volume}%`;
+    });
+
+    cleanup(() => {
+      stopB();
+      stopV();
+      stopAudio();
+    });
+  });
+
+  // eslint-disable-next-line qwik/no-use-visible-task -- garde le DOM synchronisé sur navigation clavier
+  useVisibleTask$(({ track }) => {
+    const b = track(() => brightness.value);
+    const bFill = brightFillRef.value;
+    if (bFill) {
+      bFill.style.transition = "transform 160ms cubic-bezier(0.22,1,0.36,1)";
+      bFill.style.transform = `scaleY(${(b / 100).toFixed(4)})`;
+    }
+    if (brightPctRef.value) brightPctRef.value.textContent = `${b}%`;
+    if (brightIconRef.value) {
+      brightIconRef.value.style.transform = `scale(${(0.85 + (b / 100) * 0.25).toFixed(3)})`;
+    }
+    document.documentElement.style.setProperty(
+      "--screen-dim",
+      (((100 - b) / 100) * 0.72).toFixed(4),
+    );
+  });
 
   return (
     <div class="grid min-h-[13.5rem] flex-1 grid-cols-2 gap-3 select-none">
       {/* ── Pilule Luminosité ── */}
       <div
+        ref={brightTrackRef}
         role="slider"
         tabIndex={0}
         aria-label="Luminosité de l'écran"
         aria-valuemin={35}
         aria-valuemax={100}
         aria-valuenow={brightness.value}
-        onPointerDown$={(e, el) => {
-          dragKind.value = "brightness";
-          el.setPointerCapture(e.pointerId);
-          void majDepuisPointeur(e, el, "brightness");
-        }}
-        onPointerMove$={(e, el) => {
-          if (dragKind.value !== "brightness") return;
-          void majDepuisPointeur(e, el, "brightness");
-        }}
-        onPointerUp$={() => (dragKind.value = null)}
-        onPointerCancel$={() => (dragKind.value = null)}
         onKeyDown$={(e) => {
           if (e.key === "ArrowUp" || e.key === "ArrowRight") {
             brightness.value = Math.min(100, brightness.value + 5);
@@ -284,22 +420,29 @@ export const IosSlidersWidget = component$<{
             brightness.value = Math.max(35, brightness.value - 5);
           }
         }}
-        class="relative flex h-full cursor-ns-resize touch-none flex-col items-center justify-end overflow-hidden rounded-[19px] border border-white/55 bg-[#101a2e]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/15 dark:bg-black/40"
+        class="relative flex h-full cursor-ns-resize touch-none flex-col items-center justify-end overflow-hidden rounded-[19px] border border-white/55 bg-[#101a2e]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] will-change-transform dark:border-white/15 dark:bg-black/40"
       >
-        {/* Remplissage blanc qui monte depuis le bas */}
+        {/* Remplissage blanc GPU (`scaleY` depuis le bas, zéro reflow) */}
         <div
-          style={{ height: `${brightness.value}%` }}
-          class="pointer-events-none absolute inset-x-0 bottom-0 bg-white/95 transition-[height] duration-75 ease-out motion-reduce:transition-none"
+          ref={brightFillRef}
+          style={{
+            transform: `scaleY(${(brightness.value / 100).toFixed(4)})`,
+          }}
+          class="pointer-events-none absolute inset-0 origin-bottom bg-white/95 will-change-transform"
         />
 
         {/* Pourcentage discret en haut */}
-        <span class="pointer-events-none absolute top-3 z-10 font-mono text-[10px] font-bold text-white/85 tabular-nums mix-blend-difference">
+        <span
+          ref={brightPctRef}
+          class="pointer-events-none absolute top-3 z-10 font-mono text-[10px] font-bold text-white/85 tabular-nums mix-blend-difference"
+        >
           {brightness.value}%
         </span>
 
         {/* Icône Soleil jaune/ambre façon iOS */}
         <div class="pointer-events-none relative z-10 mb-4 flex flex-col items-center gap-1">
           <svg
+            ref={brightIconRef}
             viewBox="0 0 24 24"
             fill="none"
             stroke="#f59e0b"
@@ -307,9 +450,9 @@ export const IosSlidersWidget = component$<{
             stroke-linecap="round"
             stroke-linejoin="round"
             style={{
-              transform: `scale(${(0.85 + (brightness.value / 100) * 0.25).toFixed(2)})`,
+              transform: `scale(${(0.85 + (brightness.value / 100) * 0.25).toFixed(3)})`,
             }}
-            class="size-6 transition-transform duration-150"
+            class="size-6 will-change-transform"
             aria-hidden="true"
           >
             <circle cx="12" cy="12" r="4" fill="#fbbf24" />
@@ -327,39 +470,37 @@ export const IosSlidersWidget = component$<{
 
       {/* ── Pilule Volume ── */}
       <div
+        ref={volTrackRef}
         role="slider"
         tabIndex={0}
         aria-label="Volume audio"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={volume.value}
-        onPointerDown$={(e, el) => {
-          dragKind.value = "volume";
-          el.setPointerCapture(e.pointerId);
-          void majDepuisPointeur(e, el, "volume");
-        }}
-        onPointerMove$={(e, el) => {
-          if (dragKind.value !== "volume") return;
-          void majDepuisPointeur(e, el, "volume");
-        }}
-        onPointerUp$={() => (dragKind.value = null)}
-        onPointerCancel$={() => (dragKind.value = null)}
         onKeyDown$={(e) => {
           if (e.key === "ArrowUp" || e.key === "ArrowRight") {
-            volume.value = Math.min(100, volume.value + 5);
+            const v = Math.min(100, volume.value + 5);
+            volume.value = v;
+            reglerVolume(v, true);
           } else if (e.key === "ArrowDown" || e.key === "ArrowLeft") {
-            volume.value = Math.max(0, volume.value - 5);
+            const v = Math.max(0, volume.value - 5);
+            volume.value = v;
+            reglerVolume(v, true);
           }
         }}
-        class="relative flex h-full cursor-ns-resize touch-none flex-col items-center justify-end overflow-hidden rounded-[19px] border border-white/55 bg-[#101a2e]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] dark:border-white/15 dark:bg-black/40"
+        class="relative flex h-full cursor-ns-resize touch-none flex-col items-center justify-end overflow-hidden rounded-[19px] border border-white/55 bg-[#101a2e]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] will-change-transform dark:border-white/15 dark:bg-black/40"
       >
-        {/* Remplissage blanc qui monte depuis le bas */}
+        {/* Remplissage blanc GPU (`scaleY` depuis le bas, zéro reflow) */}
         <div
-          style={{ height: `${volume.value}%` }}
-          class="pointer-events-none absolute inset-x-0 bottom-0 bg-white/95 transition-[height] duration-75 ease-out motion-reduce:transition-none"
+          ref={volFillRef}
+          style={{ transform: `scaleY(${(volume.value / 100).toFixed(4)})` }}
+          class="pointer-events-none absolute inset-0 origin-bottom bg-white/95 will-change-transform"
         />
 
-        <span class="pointer-events-none absolute top-3 z-10 font-mono text-[10px] font-bold text-white/85 tabular-nums mix-blend-difference">
+        <span
+          ref={volPctRef}
+          class="pointer-events-none absolute top-3 z-10 font-mono text-[10px] font-bold text-white/85 tabular-nums mix-blend-difference"
+        >
           {volume.value}%
         </span>
 
