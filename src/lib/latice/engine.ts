@@ -222,3 +222,9 @@ function gagnants(p: Partie): string[] {
   return p.joueurs.filter((_, i) => reste[i] === mini).map((j) => j.nom);
 }
 
+function terminer(p: Partie, raison: string) {
+  p.terminee = true;
+  p.gagnants = gagnants(p);
+  p.message = raison;
+}
+
