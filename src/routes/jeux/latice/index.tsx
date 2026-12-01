@@ -54,3 +54,5 @@ const COULEURS_JOUEUR = [
   { id: "yellow", nom: "Jaune", bord: "#ffff55", pastille: "#facc15" },
 ] as const;
 
+type Ecran = "menu" | "setup" | "game" | "win";
+
