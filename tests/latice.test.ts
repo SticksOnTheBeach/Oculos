@@ -102,3 +102,18 @@ z.joueurs[1].rack = [{ couleur: "TEAL", forme: "GECKO" }];     // ni couleur ni 
 t("sans coup jouable, l'IA renonce", coupIA(z) === null);
 t("et l'échange de rack reste possible", echangerRack(z) === true);
 
+// Partie complète IA contre IA : elle doit se terminer
+const y = nouvellePartie(true);
+y.joueurs[0].ia = true;
+let tours = 0;
+while (!y.terminee && tours < 500) {
+  const c = coupIA(y);
+  if (c) poser(y, c.r, c.c, c.tuile);
+  else if (!y.aJoue) echangerRack(y);
+  finDeTour(y);
+  tours++;
+}
+t("une partie IA vs IA se termine", y.terminee === true);
+t("des tuiles ont été posées", y.plateau.filter(c => c !== null).length > 5);
+console.log(`\n${ok} réussis, ${ko} échoués — ${y.plateau.filter(c=>c!==null).length} tuiles posées en ${tours} tours`);
+process.exit(ko === 0 ? 0 : 1);
