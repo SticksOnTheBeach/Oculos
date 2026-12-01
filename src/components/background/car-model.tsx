@@ -222,12 +222,12 @@ export const CarModel = component$<Props>(({ src, enIntro }) => {
           donne l'impression que la lumière sort de la voiture. */}
       <div class="absolute inset-0 m-auto size-[34rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,120,0.55),rgba(255,90,31,0.3)_45%,transparent_70%)] blur-[60px]" />
 
-      {/* Nette en intro, puis légèrement floutée en fond une fois le site entré. */}
+      {/* Adoucie en intro pour se fondre dans le filtre, puis plus floutée en fond. */}
       <div
         ref={host}
         class={[
-          "absolute inset-0 h-full w-full transition-[filter] duration-700 motion-reduce:transition-none",
-          vedette ? "blur-0" : "blur-[7px]",
+          "absolute inset-0 h-full w-full transition-[filter,opacity] duration-700 motion-reduce:transition-none",
+          vedette ? "opacity-80 blur-[4px]" : "opacity-100 blur-[7px]",
         ]}
       />
     </div>
