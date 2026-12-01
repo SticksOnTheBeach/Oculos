@@ -1,6 +1,5 @@
-import { component$ } from "@builder.io/qwik";
+import { component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
 import { profile } from "~/data/profile";
-import { Model3D } from "~/components/widgets/model-3d";
 
 const LinkPill = component$<{
   href: string;
@@ -17,6 +16,52 @@ const LinkPill = component$<{
     {label}
   </a>
 ));
+
+const HeroVideo = component$(() => {
+  const videoRef = useSignal<HTMLVideoElement>();
+
+  // eslint-disable-next-line qwik/no-use-visible-task -- met la boucle en pause hors écran ou en mouvement réduit
+  useVisibleTask$(({ cleanup }) => {
+    const el = videoRef.value;
+    if (!el) return;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.pause();
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          void el.play().catch(() => {});
+        } else {
+          el.pause();
+        }
+      },
+      { threshold: 0.1 },
+    );
+
+    io.observe(el);
+    cleanup(() => {
+      io.disconnect();
+      el.pause();
+    });
+  });
+
+  return (
+    <video
+      ref={videoRef}
+      src="/widgets/hero-disc.mp4"
+      autoplay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-label="Disque chrome holographique en rotation"
+      class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+    />
+  );
+});
 
 export const HeroCard = component$(() => (
   <div class="flex min-h-0 flex-1 flex-col gap-6 sm:flex-row">
@@ -52,7 +97,7 @@ export const HeroCard = component$(() => (
       </div>
     </div>
 
-    <div class="group relative min-h-64 w-full shrink-0 overflow-hidden rounded-2xl border border-white/70 bg-white/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_18px_44px_-20px_rgba(31,45,72,0.35)] backdrop-blur-md sm:min-h-0 sm:w-52 lg:w-52 xl:w-56 dark:border-white/15 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_18px_44px_-20px_rgba(0,0,0,0.65)]">
+    <div class="group relative min-h-64 w-full shrink-0 overflow-hidden rounded-2xl border border-white/70 bg-black shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_18px_44px_-20px_rgba(31,45,72,0.35)] sm:min-h-0 sm:w-52 lg:w-52 xl:w-56 dark:border-white/15 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_18px_44px_-20px_rgba(0,0,0,0.65)]">
       {profile.photo ? (
         <img
           src={profile.photo}
@@ -62,19 +107,7 @@ export const HeroCard = component$(() => (
           class="h-full w-full object-cover"
         />
       ) : (
-        /* Pas de photo : le temple japonais tourne à sa place. Halo violet
-           crépusculaire et cœur vermillon, les teintes d'un torii au couchant.
-           `pixelise` est obligatoire ici : c'est une construction Minecraft,
-           ses textures 16×16 doivent rester nettes. */
-        <Model3D
-          src="/models/temple-japonais.glb"
-          halo="106,53,242"
-          coeur="255,90,31"
-          attente="chargement du temple…"
-          pixelise
-          decalageY={0}
-          echelle={1.85}
-        />
+        <HeroVideo />
       )}
     </div>
   </div>
