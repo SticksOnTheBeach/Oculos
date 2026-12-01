@@ -14,3 +14,5 @@ Commandes : `npm run lint`, `npx tsc --noEmit -p tsconfig.json`,
 
 ## Pièges déjà payés — ne pas les refaire
 
+### 1. `backdrop-filter` disparaît si on écrit le préfixe à la main
+
