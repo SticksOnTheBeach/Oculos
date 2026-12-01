@@ -195,7 +195,11 @@ export const CarModel = component$<Props>(({ src }) => {
     // 7,8 Mo de .glb et 180 Ko de three.js ne doivent pas concurrencer le
     // premier rendu. On attend que le navigateur soit au repos, avec un
     // plafond pour que la scène finisse par arriver sur une page très active.
-    demarrer();
+    if (window.requestIdleCallback) {
+      repos = window.requestIdleCallback(demarrer, { timeout: 4000 });
+    } else {
+      minuteur = window.setTimeout(demarrer, 1200);
+    }
   });
 
   return (
