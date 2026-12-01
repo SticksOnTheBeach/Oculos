@@ -99,3 +99,9 @@
   color: color-mix(in srgb, var(--color-ink) 68%, transparent);
 }
 
+/* Texte vertical des bandes de l'accordéon */
+@utility text-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
