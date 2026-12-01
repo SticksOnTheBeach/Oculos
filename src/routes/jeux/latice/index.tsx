@@ -64,3 +64,34 @@ type DraftJoueur = {
   erreurOrange: boolean;
 };
 
+/**
+ * Calcule la position et la rotation autour du plateau pour chaque joueur
+ * selon `RackTransition.java` (bas = 0°, droite = 90°, haut = 180°, gauche = -90°).
+ */
+function positionRack(
+  rel: number,
+  total: number,
+): {
+  x: number;
+  y: number;
+  rot: number;
+} {
+  const BAS = 318;
+  const HAUT = -318;
+  const GAUCHE = -396;
+  const DROITE = 396;
+
+  if (total === 2) {
+    return rel === 0 ? { x: 0, y: BAS, rot: 0 } : { x: 0, y: HAUT, rot: 180 };
+  }
+  if (total === 3) {
+    if (rel === 0) return { x: 0, y: BAS, rot: 0 };
+    if (rel === 1) return { x: DROITE, y: 0, rot: 90 };
+    return { x: GAUCHE, y: 0, rot: -90 };
+  }
+  if (rel === 0) return { x: 0, y: BAS, rot: 0 };
+  if (rel === 1) return { x: DROITE, y: 0, rot: 90 };
+  if (rel === 2) return { x: 0, y: HAUT, rot: 180 };
+  return { x: GAUCHE, y: 0, rot: -90 };
+}
+
