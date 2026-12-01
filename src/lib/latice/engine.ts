@@ -89,3 +89,7 @@ const voisins = (r: number, c: number): [number, number][] =>
 const memeTuile = (a: Tuile, b: Tuile) =>
   a.couleur === b.couleur && a.forme === b.forme;
 
+/** `Tile.matches()` : même couleur OU même forme. */
+export const concordent = (a: Tuile, b: Tuile) =>
+  a.couleur === b.couleur || a.forme === b.forme;
+
