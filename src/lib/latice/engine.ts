@@ -40,3 +40,14 @@ export const typeCase = (r: number, c: number): TypeCase => {
 export const imageTuile = (t: Tuile) =>
   `/jeux/latice/${t.forme.toLowerCase()}_${t.couleur[0].toLowerCase()}.webp`;
 
+export type Joueur = {
+  nom: string;
+  rack: Tuile[];
+  deck: Tuile[];
+  score: number;
+  /** Couleur de bordure du rack choisie dans le menu (ex. #ff5555) */
+  couleur: string;
+  /** true pour l'adversaire contrôlé par l'ordinateur */
+  ia: boolean;
+};
+
