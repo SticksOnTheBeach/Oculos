@@ -176,3 +176,13 @@ function demarrerSynth(accords: number[][], volumePct: number) {
   synthTimer = window.setInterval(jouerAccord, 2800);
 }
 
+function majVolumeSynth(volumePct: number) {
+  if (synthCtx && synthGain) {
+    synthGain.gain.setTargetAtTime(
+      (volumePct / 100) * 0.14,
+      synthCtx.currentTime,
+      0.06,
+    );
+  }
+}
+
