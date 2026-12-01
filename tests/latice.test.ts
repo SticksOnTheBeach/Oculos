@@ -65,3 +65,14 @@ const u = nouvellePartie(false);
 u.plateau[1*9+0] = jaune;   // voisin de (0,0) qui est un soleil
 t("soleil ajoute 2 pts", points(u, 0, 0, jaune) === 2);
 
+// Achat de coup et échange
+const v = nouvellePartie(false);
+const tv = v.joueurs[0].rack[0];
+poser(v, 4, 4, tv);
+v.joueurs[0].score = 5;
+t("achat de coup rejoue", acheterCoup(v) === true && v.aJoue === false);
+t("score débité de 2", v.joueurs[0].score === 3);
+v.joueurs[0].score = 1;
+v.aJoue = true;
+t("achat refusé sans points", acheterCoup(v) === false);
+
