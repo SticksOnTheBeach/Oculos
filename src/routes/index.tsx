@@ -417,3 +417,15 @@ export default component$(() => {
   );
 });
 
+export const head: DocumentHead = {
+  title: `${profile.name} — ${profile.role}`,
+  meta: [
+    {
+      name: "description",
+      content: `${profile.name}, ${profile.role.toLowerCase()}. ${profile.focus}.`,
+    },
+    { name: "theme-color", content: "#eef3fb" },
+    { property: "og:title", content: `${profile.name} — Portfolio` },
+    { property: "og:description", content: profile.tagline },
+  ],
+};
