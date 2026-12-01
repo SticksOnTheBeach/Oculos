@@ -148,3 +148,30 @@
   backdrop-filter: blur(20px) saturate(160%);
 }
 
+/* ─────────────────────────────────────────────────────────────────
+   Le cadre à double anneau : la carte, plus un liseré très fin
+   décalé de 2px vers l'extérieur. C'est ce détail qui donne
+   l'impression de « verre épais » sur camelon.app.
+   ───────────────────────────────────────────────────────────────── */
+@utility frame {
+  position: relative;
+
+  /* Anneau intérieur : il double le bord de la carte sans être rogné
+     par `overflow-hidden`, contrairement à un anneau extérieur.
+     `::before` et non `::after` : en développement, Qwik pose
+     `[data-qwik-cls]::after { background: red }` sur les éléments qui
+     décalent la mise en page. Les deux règles ont la même spécificité, mais
+     le <style> de Qwik est injecté dans le <body>, donc après Tailwind : il
+     gagne, et son badge rouge héritait de notre `inset: 3px` — ce qui
+     repeignait la carte entière en rouge. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    z-index: 20;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    border-radius: calc(var(--radius-card) - 3px);
+    pointer-events: none;
+  }
+}
+
