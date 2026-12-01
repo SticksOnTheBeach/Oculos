@@ -28,3 +28,5 @@ fonds des descendants en flux. `<body class="bg-...">` recouvrait donc `Aurora`
 (-z-20) et le canvas ASCII (-z-10). Le fond de page vit sur `<html>`, dans
 `global.css`. Ne pas remettre de couleur de fond sur `<body>`.
 
+### 3. Rayons concentriques
+
