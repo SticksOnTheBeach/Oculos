@@ -266,3 +266,18 @@
   }
 }
 
+@keyframes nav-wave-twist-close {
+  0% {
+    transform: skewX(0deg) skewY(0deg) rotate(0deg) translateY(0);
+  }
+  30% {
+    transform: skewX(4.5deg) skewY(-1.2deg) rotate(0.9deg) translateY(1px);
+  }
+  65% {
+    transform: skewX(-2.2deg) skewY(0.6deg) rotate(-0.45deg) translateY(-0.6px);
+  }
+  100% {
+    transform: skewX(0deg) skewY(0deg) rotate(0deg) translateY(0);
+  }
+}
+
