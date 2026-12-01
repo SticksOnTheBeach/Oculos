@@ -17,7 +17,6 @@ import { DomainCard } from "~/components/sections/domain-card";
 import { HeroCard } from "~/components/sections/hero-card";
 import { Nav } from "~/components/sections/nav";
 import { ProjectAccordion } from "~/components/sections/project-accordion";
-import { StatusBar } from "~/components/sections/status-bar";
 import { Clock } from "~/components/widgets/clock";
 import { DroneModel } from "~/components/widgets/drone-model";
 import { GithubHeatmap } from "~/components/widgets/github-heatmap";
@@ -387,21 +386,12 @@ export default component$(() => {
         </div>
       </main>
 
-      {/* `pb-24` et non `pb-4` : le bandeau de bas d'écran est en `fixed`,
-          il ne pousse donc rien et recouvrirait le pied de page. */}
-      <footer class="text-ink/60 mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 px-6 pt-4 pb-24 font-mono text-xs">
+      <footer class="text-ink/60 mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 px-6 pt-4 pb-10 font-mono text-xs">
         <p>
           © {new Date().getFullYear()} {profile.name}
         </p>
         <p>Qwik · Tailwind · fait main</p>
       </footer>
-
-      <StatusBar
-        location={profile.location}
-        timeZone={profile.timeZone}
-        sujet={profile.now.title}
-        contributions={github.value.total}
-      />
 
       {zeboActif.value && (
         <ZeboNotch onClose$={() => (zeboActif.value = false)} />
