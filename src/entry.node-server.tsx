@@ -25,3 +25,5 @@ const { router, notFound, staticFile } = createQwikCity({
   },
 });
 
+const server = createServer();
+
