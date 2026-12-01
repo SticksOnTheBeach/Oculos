@@ -77,3 +77,5 @@ tuile qui porte sa propre étiquette (le `label` de `BentoCard`). Les ancres de
 la navigation (`#profil`, `#domaines`, `#projets`, `#parcours`, `#contact`)
 sont posées sur les tuiles concernées — les déplacer casse le menu.
 
+### 6. `h-full` dans une carte qui a une étiquette : déborde en silence
+
