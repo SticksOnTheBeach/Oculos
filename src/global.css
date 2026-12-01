@@ -164,7 +164,7 @@
      le <style> de Qwik est injecté dans le <body>, donc après Tailwind : il
      gagne, et son badge rouge héritait de notre `inset: 3px` — ce qui
      repeignait la carte entière en rouge. */
-  &::before {
+  &::after {
     content: "";
     position: absolute;
     inset: 3px;
