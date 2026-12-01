@@ -4,3 +4,23 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* ── Encre (texte) et papier (fond) ─────────────────────────── */
+  --color-ink: #101a2e;
+  --color-paper: #eef3fb;
+
+  /* ── Accents ─────────────────────────────────────────────────── */
+  --color-coral: #ff5a1f;
+  --color-magenta: #e23dc4;
+  --color-violet: #6a35f2;
+  --color-azure: #2b7fff;
+  --color-mint: #11c7a8;
+
+  /* ── Géométrie des cartes (reprise de camelon.app) ───────────── */
+  --radius-card: 1.25rem; /* 20px */
+  --radius-frame: 1.375rem; /* 20px + l'anneau extérieur de 2px */
+}
+
