@@ -1,0 +1,14 @@
+/**
+ * Moteur de Latice, porté depuis le code Java de la SAÉ
+ * (LaticeSAE2/latice/src/main/java/latice/model).
+ *
+ * Les règles suivent `Referee.java` à la lettre :
+ *  - premier coup obligatoirement sur la case centrale (4,4) ;
+ *  - ensuite, au moins un voisin orthogonal occupé, et CHAQUE voisin occupé
+ *    doit partager la couleur OU la forme ;
+ *  - points : 4 voisins concordants → 4 pts, 3 → 2 pts, 2 → 1 pt, sinon 0 ;
+ *    une case soleil ajoute 2 points.
+ *
+ * Aucune dépendance au rendu : ce fichier est testable tel quel.
+ */
+
