@@ -155,3 +155,44 @@ function recharger(j: Joueur) {
   while (j.rack.length < 5 && j.deck.length > 0) j.rack.push(j.deck.shift()!);
 }
 
+/**
+ * Crée une partie pour 2 à 4 joueurs avec noms, couleurs et mode IA optionnel.
+ * Reprend `Game.shareTilesDynamically()` : les 60 tuiles sont réparties
+ * équitablement entre tous les joueurs (30 à 2, 20 à 3, 15 à 4).
+ */
+export function nouvellePartieConfig(
+  configs: ConfigJoueur[],
+  opts?: { alea?: () => number; premierAleatoire?: boolean },
+): Partie {
+  const alea = opts?.alea ?? Math.random;
+  const liste = configs.slice(0, 4);
+  const toutes = melanger(toutesLesTuiles(), alea);
+  const parJoueur = Math.floor(toutes.length / liste.length);
+
+  const joueurs: Joueur[] = liste.map((cfg, i) => ({
+    nom: cfg.nom,
+    rack: [],
+    deck: toutes.slice(i * parJoueur, (i + 1) * parJoueur),
+    score: 0,
+    couleur: cfg.couleur ?? COULEUR_RACK_DEFAUT,
+    ia: Boolean(cfg.ia),
+  }));
+  joueurs.forEach(recharger);
+
+  const premierJoueur = opts?.premierAleatoire
+    ? Math.floor(alea() * joueurs.length)
+    : 0;
+
+  return {
+    plateau: Array(TAILLE * TAILLE).fill(null),
+    joueurs,
+    tourDe: premierJoueur,
+    premierJoueur,
+    aJoue: false,
+    cycle: 1,
+    terminee: false,
+    gagnants: [],
+    message: "Premier coup : posez une tuile sur la case centrale.",
+  };
+}
+
