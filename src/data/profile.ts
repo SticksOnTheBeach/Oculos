@@ -13,7 +13,7 @@ export const profile = {
   role: "Étudiant développeur",
   focus: "Réseaux · Sécurité · Systèmes",
   tagline:
-    "Je construis des choses qui tournent pour de vrai : du badge RFID au serveur Rust, du drone FPV au navigateur.",
+    "Je développe des trucs qui tournent ( et j'sais pas comment ), genre ce site, bah j'sais pas comment il tient MAIS il tient donc c'est cool ",
 
   /** Mets ta photo dans /public (ex. public/me.jpg) puis écris "/me.jpg" ici. */
   photo: "",
@@ -22,7 +22,7 @@ export const profile = {
   timeZone: "Europe/Paris",
 
   /** TODO : à compléter, sinon le bouton Contact renvoie vers GitHub */
-  email: "",
+  email: "retault.mael06@gmail.com",
   linkedin: "",
   /** Mets ton CV dans /public (ex. public/cv.pdf) puis écris "/cv.pdf" ici. */
   cv: "",
@@ -31,8 +31,8 @@ export const profile = {
 
   about: [
     "Étudiant en 2e année de BUT Informatique à l'IUT du Limousin.",
-    "Je m'oriente vers les réseaux et la cybersécurité, avec l'objectif d'entrer en école d'ingénieur dans ce domaine après le BUT.",
-    "À côté, je monte mes propres drones FPV et j'y code des algorithmes embarqués. Ça me garde un pied dans l'électronique.",
+    "Je m'oriente vers les réseaux et la cybersécurité, avec l'objectif d'entrer en école d'ingénieur dans ce domaine après mon BUT.",
+    "À côté, je m'amuse à construire mes propres drones FPV et j'y code des algorithmes embarqués (des algorithmes qui ont notamment besoin de caméra évenementielles). Ça me garde un pied dans l'électronique.",
   ],
 
   /** Carte « En ce moment » */
