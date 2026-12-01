@@ -30,3 +30,18 @@ t("1er coup au centre accepté", coupValide(p, 4, 4, t0));
 t("pose hors centre renvoie null", poser(p, 3, 3, t0) === null);
 t("pose au centre accepte", poser(p, 4, 4, t0) !== null);
 
+// Adjacence + correspondance
+const jaune: Tuile = { couleur: "YELLOW", forme: "BIRD" };
+const q = nouvellePartie(false);
+q.joueurs[0].rack = [jaune];
+poser(q, 4, 4, jaune);
+q.aJoue = false;
+const memeCouleur: Tuile = { couleur: "YELLOW", forme: "GECKO" };
+const memeForme: Tuile   = { couleur: "TEAL",   forme: "BIRD"  };
+const rien: Tuile        = { couleur: "TEAL",   forme: "GECKO" };
+t("voisin même couleur OK", coupValide(q, 4, 5, memeCouleur));
+t("voisin même forme OK",   coupValide(q, 4, 5, memeForme));
+t("voisin discordant refusé", !coupValide(q, 4, 5, rien));
+t("case isolée refusée", !coupValide(q, 0, 0, memeCouleur));
+t("case occupée refusée", !coupValide(q, 4, 4, memeCouleur));
+
