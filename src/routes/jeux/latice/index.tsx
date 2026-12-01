@@ -30,3 +30,10 @@ const FOND_CASE: Record<string, string> = {
   NORMAL: "/jeux/latice/bg_sea.webp",
 };
 
+const ASSETS = {
+  menuBg: "/jeux/latice/menu_background.webp",
+  parametres: "/jeux/latice/parametres.webp",
+  deck: "/jeux/latice/deck.webp",
+  musique: "/jeux/latice/music.mp3",
+} as const;
+
