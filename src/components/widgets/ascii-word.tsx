@@ -5,3 +5,7 @@ type Props = {
   mot: string;
 };
 
+const CHARS = "01<>/\\|[]{}+-=_:;.~^%$#@x*?!";
+const DENSES = "@#%$&8WM0B";
+const TEINTES = [18, 268, 216, 310, 168];
+
