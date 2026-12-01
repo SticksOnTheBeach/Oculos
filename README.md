@@ -30,3 +30,5 @@ Tout le texte est dans `src/data/`. Tu n'as pas besoin de toucher aux composants
 
 ## Heatmap GitHub
 
+Sans token, la carte affiche seulement le nombre de dépôts publics, sur une grille vide.
+
