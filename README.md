@@ -66,3 +66,8 @@ Les animations (canvas, horloge, texte glitch) utilisent `useVisibleTask$`, donc
 
 L'adaptateur Node est déjà installé :
 
+```bash
+npm run build
+GITHUB_TOKEN=xxx PORT=3000 npm run serve
+```
+
