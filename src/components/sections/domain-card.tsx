@@ -28,7 +28,7 @@ export const DomainCard = component$<Props>(({ domain, class: cls }) => {
         // écran, où les tuiles sont espacées. En grand écran elles se collent
         // et `DOMAIN_CORNERS` remet à plat, coin par coin, ceux qui tombent
         // sur une jointure.
-        "group rounded-card relative isolate min-h-60 cursor-pointer overflow-hidden bg-white/92 text-[#101a2e] shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_20px_50px_-24px_rgba(31,45,72,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white dark:bg-[#0e1526]/95 dark:text-[#eef3fb]",
+        "group rounded-[23px] relative isolate min-h-60 cursor-pointer overflow-hidden bg-white/92 text-[#101a2e] shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_20px_50px_-24px_rgba(31,45,72,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white dark:bg-[#0e1526]/95 dark:text-[#eef3fb]",
         cls,
       ]}
     >
