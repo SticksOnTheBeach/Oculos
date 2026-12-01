@@ -53,3 +53,12 @@ export const profile = {
   ],
 };
 
+export type TimelineItem = {
+  period: string;
+  title: string;
+  place: string;
+  detail: string;
+  /** true = étape à venir (affichée en pointillés) */
+  upcoming?: boolean;
+};
+
