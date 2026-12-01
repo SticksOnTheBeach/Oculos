@@ -13,3 +13,6 @@ import qwikCityPlan from "@qwik-city-plan";
 import render from "./entry.ssr";
 import { createServer } from "node:http";
 
+// Allow for dynamic port
+const PORT = process.env.PORT ?? 3004;
+
