@@ -311,3 +311,19 @@ export function finDeTour(p: Partie) {
 
 export type Coup = { r: number; c: number; tuile: Tuile; pts: number };
 
+/** Tous les coups légaux du joueur courant, les plus payants d'abord. */
+export function coupsPossibles(p: Partie): Coup[] {
+  const coups: Coup[] = [];
+  const vus = new Set<string>();
+  for (const tuile of p.joueurs[p.tourDe].rack) {
+    // Le rack contient des doublons : inutile de les évaluer deux fois.
+    const cle = `${tuile.couleur}/${tuile.forme}`;
+    if (vus.has(cle)) continue;
+    vus.add(cle);
+    for (let r = 0; r < TAILLE; r++)
+      for (let c = 0; c < TAILLE; c++)
+        if (coupValide(p, r, c, tuile)) coups.push({ r, c, tuile, pts: points(p, r, c, tuile) });
+  }
+  return coups.sort((a, b) => b.pts - a.pts);
+}
+
