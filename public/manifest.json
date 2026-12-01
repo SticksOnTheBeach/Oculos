@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/web-manifest-combined.json",
+  "name": "Mael — Portfolio",
+  "short_name": "Mael",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#07070a",
+  "theme_color": "#07070a",
+  "description": "Portfolio de Mael, étudiant en BUT Informatique — réseaux, sécurité, systèmes."
+}
