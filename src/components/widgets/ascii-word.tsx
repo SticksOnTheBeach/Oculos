@@ -1,5 +1,5 @@
 import { component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
-import { frappeBasses } from "~/lib/pulse-audio";
+import { frappeBasses, volumeLecteur } from "~/lib/pulse-audio";
 
 type Props = {
   /** Le mot dessiné par les caractères */
@@ -325,6 +325,11 @@ export const AsciiWord = component$<Props>(({ mot }) => {
      * a pas de retour à coder.
      */
     const pulser = (force: number) => {
+      // Le volume du lecteur pilote directement la violence du souffle : à
+      // fond on dépasse largement l'impulsion d'un clic, tout en bas il ne
+      // reste qu'un frémissement.
+      const intensite = 0.2 + 1.3 * volumeLecteur();
+
       for (let k = 0; k < drones.length; k++) {
         const d = drones[k];
         const dx = d.hx - cxMot;
@@ -332,7 +337,8 @@ export const AsciiWord = component$<Props>(({ mot }) => {
         const dist = Math.hypot(dx, dy) || 1;
         // Coefficient propre à chaque drone : sans lui on voit une homothétie
         // bien nette du mot, pas un essaim qui se disperse.
-        const f = force * 10 * d.agilite * (0.6 + alea(d.i, 11) * 0.8);
+        const f =
+          force * 26 * intensite * d.agilite * (0.6 + alea(d.i, 11) * 0.8);
         d.vx += (dx / dist) * f;
         // Deux fois moins en vertical : la bande est large et plate, une
         // poussée isotrope éjecterait les drones par le haut et par le bas.
