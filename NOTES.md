@@ -98,3 +98,5 @@ cours, et repousse tout d'une rangée entière. Déjà payé une fois : un bloc 
 dernier une rangée trop bas. Vérifier la page en entier après tout
 réordonnancement de la grille.
 
+### 8. Tester le rendu
+
