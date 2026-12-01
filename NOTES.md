@@ -179,3 +179,5 @@ installé ; voir `tests/README.md` pour la commande (esbuild + node).
 - `src/components/widgets/drone-wireframe.tsx` n'est importé nulle part. Non
   supprimé faute de Git, et sans coût au bundle puisqu'il n'est pas importé.
 
+## Restes à faire
+
