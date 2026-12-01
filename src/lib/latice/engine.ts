@@ -31,3 +31,8 @@ const SOLEILS: [number, number][] = [
 ];
 const LUNE: [number, number] = [4, 4];
 
+export const typeCase = (r: number, c: number): TypeCase => {
+  if (r === LUNE[0] && c === LUNE[1]) return "MOON";
+  return SOLEILS.some(([sr, sc]) => sr === r && sc === c) ? "SUN" : "NORMAL";
+};
+
