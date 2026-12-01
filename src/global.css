@@ -604,3 +604,6 @@
   animation: zebo-zzz 2.4s ease-in-out infinite;
 }
 
+.zebo-zzz-delay {
+  animation: zebo-zzz 2.4s ease-in-out 0.9s infinite;
+}
