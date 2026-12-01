@@ -273,3 +273,14 @@ export function echangerRack(p: Partie): boolean {
   return true;
 }
 
+/** `BuyExtraMoveAction.buyExtraMove()` : 2 points pour rejouer. */
+export function acheterCoup(p: Partie): boolean {
+  if (p.terminee || !p.aJoue) return false;
+  const joueur = p.joueurs[p.tourDe];
+  if (joueur.score < 2) return false;
+  joueur.score -= 2;
+  p.aJoue = false;
+  p.message = `${joueur.nom} achète un coup supplémentaire (−2).`;
+  return true;
+}
+
