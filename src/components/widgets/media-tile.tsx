@@ -20,3 +20,15 @@ type VideoProps = {
 
 type Props = ImageProps | VideoProps;
 
+/**
+ * Widget visuel plein cadre (image avec parallaxe au pointeur ou boucle vidéo
+ * qui se met en pause hors écran et au clic). Conçu pour vivre dans une
+ * `BentoCard` en `!p-0` afin que l'anneau intérieur `.frame` encadre le média.
+ */
+export const MediaTile = component$<Props>((props) => {
+  if (props.kind === "video") {
+    return <VideoTile {...props} />;
+  }
+  return <ImageTile {...props} />;
+});
+
