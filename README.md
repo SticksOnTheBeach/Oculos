@@ -62,3 +62,5 @@ src/
 
 Les animations (canvas, horloge, texte glitch) utilisent `useVisibleTask$`, donc elles ne démarrent que dans le navigateur. Elles s'arrêtent hors écran et respectent `prefers-reduced-motion`.
 
+## Mettre en ligne (VPS)
+
