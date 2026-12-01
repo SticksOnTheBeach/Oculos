@@ -93,3 +93,12 @@ const coup = coupIA(x);
 t("l'IA trouve un coup", coup !== null);
 t("le coup de l'IA est légal", coup !== null && coupValide(x, coup.r, coup.c, coup.tuile));
 
+// Cas réel : aucune tuile du rack ne concorde -> l'IA doit renoncer
+const z = nouvellePartie(true);
+z.joueurs[0].rack = [jaune];
+poser(z, 4, 4, jaune);
+finDeTour(z);
+z.joueurs[1].rack = [{ couleur: "TEAL", forme: "GECKO" }];     // ni couleur ni forme
+t("sans coup jouable, l'IA renonce", coupIA(z) === null);
+t("et l'échange de rack reste possible", echangerRack(z) === true);
+
