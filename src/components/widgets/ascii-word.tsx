@@ -14,7 +14,17 @@ type Props = {
 const SOUFFLE = 34;
 
 /** Seuil de déclenchement du battement. Plus bas = réagit à plus de choses. */
-const SEUIL_FRAPPE = 0.05;
+const SEUIL_FRAPPE = 0.03;
+
+/**
+ * Temps mort entre deux battements, en millisecondes.
+ *
+ * Indispensable : l'impulsion s'AJOUTE à la vitesse des drones. Sans ce
+ * verrou, un détecteur un peu permissif tirerait à chaque image et l'essaim
+ * se disperserait sans jamais revenir — une explosion permanente, pas un
+ * battement. 170 ms laisse passer jusqu'à ~350 battements par minute.
+ */
+const REPOS_BATTEMENT = 170;
 
 const CHARS = "01<>/\\|[]{}+-=_:;.~^%$#@x*?!";
 const DENSES = "@#%$&8WM0B";
@@ -97,6 +107,8 @@ export const AsciiWord = component$<Props>(({ mot }) => {
     let mvx = 0;
     let mvy = 0;
     let actifPhysique = false;
+    /** Date du dernier battement, pour le temps mort. */
+    let dernierBattement = 0;
     let isDark = document.documentElement.classList.contains("dark");
 
     /** true si la cellule tombe dans le tracé du mot */
@@ -372,7 +384,8 @@ export const AsciiWord = component$<Props>(({ mot }) => {
       // dessine qu'à 7 i/s : sinon l'attaque des basses passe entre deux
       // dessins et le battement saute une mesure sur deux.
       const frappe = reduce ? 0 : frappeBasses();
-      if (frappe > SEUIL_FRAPPE) {
+      if (frappe > SEUIL_FRAPPE && t - dernierBattement > REPOS_BATTEMENT) {
+        dernierBattement = t;
         pulser(frappe);
         actifPhysique = true;
       }
