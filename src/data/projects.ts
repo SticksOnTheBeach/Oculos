@@ -114,3 +114,59 @@ export type Domain = {
   items: { name: string; detail: string }[];
 };
 
+export const domains: Domain[] = [
+  {
+    id: "secu",
+    title: "Réseaux + Sécurité",
+    color: "#0E0E13",
+    items: [
+      { name: "Auris", detail: "Réseau isolé, filtrage IP/MAC" },
+      {
+        name: "SAÉ infra réseau",
+        detail: "Architecture complète sous Kathará",
+      },
+      { name: "Crypto", detail: "Vigenère, Kasiski, collisions de hachage" },
+    ],
+  },
+  {
+    id: "systeme",
+    title: "Systèmes + Rust",
+    color: "#DCD6CB",
+    items: [
+      { name: "Serveurs TCP / UDP", detail: "Sockets, threads, Arc / RwLock" },
+      { name: "Backend Auris", detail: "Axum, sqlx, PostgreSQL en Docker" },
+      { name: "VPS App", detail: "Gestion de VPS en C# / SFTP" },
+    ],
+  },
+  {
+    id: "embarque",
+    title: "Embarqué + Drones FPV",
+    color: "#FF5A1F",
+    items: [
+      { name: "Drones FPV", detail: "Montés moi-même, de A à Z" },
+      {
+        name: "Algorithmes embarqués",
+        detail: "Codés et testés sur mes drones",
+      },
+      { name: "Borne Auris", detail: "ESP32 (WT32-ETH01) + lecteur RC522" },
+    ],
+  },
+  {
+    id: "web",
+    title: "Web full-stack",
+    color: "#9FE7D8",
+    items: [
+      { name: "MAM", detail: "React, Express, Drizzle, VPS" },
+      { name: "SAOE", detail: "Placement d'étudiants en salle d'examen" },
+    ],
+  },
+  {
+    id: "apps",
+    title: "Apps + Outils",
+    color: "#3B2FC9",
+    items: [
+      { name: "Zebo", detail: "Île interactive (Side Notch) pour macOS" },
+      { name: "Witness", detail: "Exploration de ville en AR (Android)" },
+    ],
+  },
+];
