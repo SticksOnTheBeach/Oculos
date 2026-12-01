@@ -16,21 +16,25 @@ const t = (nom: string, cond: boolean) => {
   }
 };
 
-// 1. Initialisation au-dessus des cases
+// 1. Initialisation lancée depuis la droite vers la gauche
 {
   const corps = creerCorps([
     { x: 0, y: 0, w: 300, h: 180 },
     { x: 310, y: 0, w: 220, h: 180 },
-    { x: 0, y: 190, w: 530, h: 160 },
+    { x: 540, y: 0, w: 200, h: 180 },
   ]);
   t("3 corps créés", corps.length === 3);
   t(
-    "tous partent au-dessus de leur case (y < 0)",
-    corps.every((c) => c.y < 0),
+    "tous partent décalés à droite (x > 0) et lancés vers la gauche (vx < 0)",
+    corps.every((c) => c.x > 0 && c.vx < -15),
+  );
+  t(
+    "les colonnes de droite partent plus loin pour rattraper et cogner celles de gauche",
+    corps[2].x > corps[0].x,
   );
 }
 
-// 2. Collision élastique AABB entre deux widgets qui se cognent
+// 2. Collision élastique AABB entre deux widgets qui se cognent horizontalement
 {
   const a: Corps = {
     homeX: 0,
@@ -52,13 +56,13 @@ const t = (nom: string, cond: boolean) => {
     h: 100,
     x: 0,
     y: 0,
-    vx: -6,
+    vx: -18,
     vy: 0,
     rot: 0,
     vRot: 0,
     masse: 1,
   };
-  const choc = resoudreCollision(a, b, 0.6);
+  const choc = resoudreCollision(a, b, 0.65);
   t("chevauchement détecté", choc === true);
   t("rebond horizontal opposé", a.vx < 0 && b.vx > 0);
   t("couple de rotation généré par le choc", a.vRot !== 0 && b.vRot !== 0);
@@ -95,7 +99,7 @@ const t = (nom: string, cond: boolean) => {
   t("pas de collision à distance", resoudreCollision(a, b) === false);
 }
 
-// 4. Simulation complète : les widgets chutent, se cognent, puis se posent en (0, 0, 0)
+// 4. Simulation complète : arrivée rapide de droite, butée à gauche, carambolage, puis mise en place
 {
   const corps = creerCorps([
     { x: 0, y: 0, w: 320, h: 200 },
@@ -108,13 +112,20 @@ const t = (nom: string, cond: boolean) => {
   let elapsed = 0;
   let actif = true;
   let steps = 0;
+  let buteeAtteinte = false;
+  let rebondDroite = false;
+
   while (actif && steps < 200) {
     elapsed += 16.67;
     actif = stepGravite(corps, 1, elapsed);
     steps++;
+    if (corps[0].homeX + corps[0].x <= -17) buteeAtteinte = true;
+    if (buteeAtteinte && corps[0].vx > 2) rebondDroite = true;
   }
 
-  t("la simulation se termine en moins de 2 s", !actif && elapsed <= 1900);
+  t("le widget de tête percute la butée gauche", buteeAtteinte);
+  t("le widget de tête rebondit vers la droite après la butée", rebondDroite);
+  t("la simulation se termine en moins de 2,2 s", !actif && elapsed <= 2100);
   t(
     "tous les widgets reviennent près de leur case (|x|,|y| < 2 px, |rot| < 1°)",
     corps.every(
