@@ -1,8 +1,16 @@
-import { component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
+import {
+  component$,
+  useSignal,
+  useVisibleTask$,
+  type Signal,
+} from "@builder.io/qwik";
+import { calculerCadrage } from "~/lib/model3d";
 
 type Props = {
   /** Chemin du .glb dans /public (ex. "/models/f1.glb") */
   src: string;
+  /** `true` pendant l'écran d'intro : la voiture passe au premier plan, nette et chargée sans délai. */
+  enIntro?: Signal<boolean>;
 };
 
 /**
@@ -21,7 +29,7 @@ type Props = {
  * plein écran, un EffectComposer coûterait bien plus cher pour un rendu
  * guère différent une fois le tout vu à travers le verre dépoli.
  */
-export const CarModel = component$<Props>(({ src }) => {
+export const CarModel = component$<Props>(({ src, enIntro }) => {
   const host = useSignal<HTMLDivElement>();
 
   // eslint-disable-next-line qwik/no-use-visible-task -- WebGL : navigateur uniquement
@@ -43,10 +51,8 @@ export const CarModel = component$<Props>(({ src }) => {
     const reduce = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const petitEcran = window.matchMedia(
-      "(max-width: 900px), (pointer: coarse)",
-    ).matches;
-    if (petitEcran) return;
+    const tactile = window.matchMedia("(pointer: coarse)").matches;
+    if (tactile && !enIntro?.value) return;
 
     // Connexion lente ou mode « économiseur de données » : on s'abstient tout
     // simplement. Le fond garde son aura en CSS, la scène 3D n'est qu'un
@@ -137,13 +143,9 @@ export const CarModel = component$<Props>(({ src }) => {
             modele = gltf.scene;
             // On ne connaît ni l'échelle ni le centre de l'export : on normalise.
             const box = new THREE.Box3().setFromObject(modele);
-            const taille = box.getSize(new THREE.Vector3());
-            const centre = box.getCenter(new THREE.Vector3());
-            const max = Math.max(taille.x, taille.y, taille.z) || 1;
-            modele.position.sub(centre);
-            // Grande : les cartes occupent presque toute la largeur, une
-            // voiture petite et centrée serait entièrement masquée.
-            modele.scale.setScalar(3.3 / max);
+            const { scale, position } = calculerCadrage(box.min, box.max, 3.3);
+            modele.scale.setScalar(scale);
+            modele.position.set(position.x, position.y, position.z);
             tangage.add(modele);
             if (reduce) renderer.render(scene, camera);
           },
@@ -192,20 +194,26 @@ export const CarModel = component$<Props>(({ src }) => {
         };
       })();
 
-    // 7,8 Mo de .glb et 180 Ko de three.js ne doivent pas concurrencer le
-    // premier rendu. On attend que le navigateur soit au repos, avec un
-    // plafond pour que la scène finisse par arriver sur une page très active.
-    if (window.requestIdleCallback) {
+    // En mode intro la voiture est le sujet principal : on la charge tout de
+    // suite. Sinon on attend que le navigateur soit au repos.
+    if (enIntro?.value) {
+      demarrer();
+    } else if (window.requestIdleCallback) {
       repos = window.requestIdleCallback(demarrer, { timeout: 4000 });
     } else {
       minuteur = window.setTimeout(demarrer, 1200);
     }
   });
 
+  const vedette = enIntro?.value ?? false;
+
   return (
     <div
       aria-hidden="true"
-      class="pointer-events-none fixed inset-0 -z-[15] overflow-hidden"
+      class={[
+        "pointer-events-none fixed inset-0 overflow-hidden",
+        vedette ? "z-[41]" : "-z-[15]",
+      ]}
     >
       {/* L'aura. Centrée par `inset-0 m-auto` et non par `-translate-1/2` :
           `drift` anime `transform`, il écraserait le centrage. */}
@@ -214,9 +222,14 @@ export const CarModel = component$<Props>(({ src }) => {
           donne l'impression que la lumière sort de la voiture. */}
       <div class="absolute inset-0 m-auto size-[34rem] rounded-full bg-[radial-gradient(circle,rgba(255,200,120,0.55),rgba(255,90,31,0.3)_45%,transparent_70%)] blur-[60px]" />
 
-      {/* Flou appliqué en CSS sur le canvas plutôt qu'en post-traitement WebGL :
-          un EffectComposer plein écran coûterait bien plus cher pour un fond. */}
-      <div ref={host} class="absolute inset-0 h-full w-full blur-[7px]" />
+      {/* Nette en intro, puis légèrement floutée en fond une fois le site entré. */}
+      <div
+        ref={host}
+        class={[
+          "absolute inset-0 h-full w-full transition-[filter] duration-700 motion-reduce:transition-none",
+          vedette ? "blur-0" : "blur-[7px]",
+        ]}
+      />
     </div>
   );
 });
