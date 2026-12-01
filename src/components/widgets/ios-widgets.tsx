@@ -129,14 +129,16 @@ function arreterSynth() {
 
 function demarrerSynth(accords: number[][], volumePct: number) {
   arreterSynth();
-  const AudioCtx = window.AudioContext;
-  if (!AudioCtx) return;
-  if (!synthCtx) synthCtx = new AudioCtx();
+  // Le contexte est celui de `pulse-audio` : la synthèse doit traverser le
+  // même analyseur que les pistes fichier, sinon le nom en ASCII ne réagirait
+  // qu'à la moitié de la musique.
+  synthCtx = contexte();
+  if (!synthCtx) return;
   if (synthCtx.state === "suspended") void synthCtx.resume();
 
   if (!synthGain) {
     synthGain = synthCtx.createGain();
-    synthGain.connect(synthCtx.destination);
+    synthGain.connect(entree() ?? synthCtx.destination);
   }
   synthGain.gain.setTargetAtTime(
     (volumePct / 100) * 0.14,
