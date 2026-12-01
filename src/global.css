@@ -354,3 +354,13 @@
     transform 220ms ease;
 }
 
+.nav-wrapper[data-state="open"] .nav-items {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+  transition:
+    opacity 280ms ease 110ms,
+    filter 320ms ease 90ms,
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1) 70ms;
+}
+
