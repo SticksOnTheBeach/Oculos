@@ -37,3 +37,12 @@ export const useGithub = routeLoader$(async ({ env }) =>
   getGithubStats(profile.handle, env.get("GITHUB_TOKEN")),
 );
 
+/** Place des cartes de domaine dans la grille 4×2 (les cases vides laissent voir les pixels) */
+const DOMAIN_POSITIONS: Record<string, string> = {
+  secu: "lg:col-start-1 lg:row-start-1",
+  systeme: "lg:col-start-3 lg:row-start-1",
+  apps: "lg:col-start-1 lg:row-start-2",
+  embarque: "lg:col-start-2 lg:row-start-2",
+  web: "lg:col-start-4 lg:row-start-2",
+};
+
