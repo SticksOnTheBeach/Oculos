@@ -131,3 +131,5 @@ export function points(p: Partie, r: number, c: number, t: Tuile): number {
   return pts;
 }
 
+// ── Mise en place ──────────────────────────────────────────────────
+
