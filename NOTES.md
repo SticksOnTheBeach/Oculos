@@ -109,3 +109,7 @@ capture peut montrer un élément à mi-transition et `getComputedStyle().opacit
 renvoie alors la valeur de départ. Ne pas en conclure à un bug. Vérifier en
 retirant temporairement l'animation.
 
+`backdrop-filter` ne se rend pas toujours en headless : juger le verre dans un
+vrai navigateur. Le WebGL et les canvas non plus — en headless la mosaïque
+n'est qu'un aplat dégradé, ce n'est pas un bug.
+
