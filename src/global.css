@@ -460,3 +460,25 @@
   color: #ffffff;
 }
 
+.latice-pixel-close {
+  font-family: "Courier New", var(--font-mono), monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #e74c3c;
+  border-width: 3px;
+  border-style: solid;
+  border-color: #ff6b5c #9c2820 #9c2820 #ff6b5c;
+  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.5);
+  transition:
+    background-color 100ms ease,
+    box-shadow 100ms ease;
+}
+
