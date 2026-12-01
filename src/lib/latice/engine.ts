@@ -80,3 +80,9 @@ const idx = (r: number, c: number) => r * TAILLE + c;
 const dansLePlateau = (r: number, c: number) =>
   r >= 0 && r < TAILLE && c >= 0 && c < TAILLE;
 
+/** `Position.getAdjacentPositions()` : haut, bas, gauche, droite. */
+const voisins = (r: number, c: number): [number, number][] =>
+  ([[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]] as [number, number][]).filter(
+    ([vr, vc]) => dansLePlateau(vr, vc),
+  );
+
