@@ -71,3 +71,9 @@ arrondis, il n'y a rien à masquer en plus.
 
 ### 5. La page est un hub, pas une pile de sections
 
+Tout tient dans **une** grille de 12 colonnes dans `src/routes/index.tsx` :
+plus d'entêtes « 02 · DOMAINES » avec pastille et filet, chaque bloc est une
+tuile qui porte sa propre étiquette (le `label` de `BentoCard`). Les ancres de
+la navigation (`#profil`, `#domaines`, `#projets`, `#parcours`, `#contact`)
+sont posées sur les tuiles concernées — les déplacer casse le menu.
+
