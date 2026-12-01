@@ -590,3 +590,7 @@
   }
 }
 
+.zebo-enter {
+  animation: zebo-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
