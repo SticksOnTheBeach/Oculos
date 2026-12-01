@@ -37,3 +37,12 @@ const ASSETS = {
   musique: "/jeux/latice/music.mp3",
 } as const;
 
+/** Couleur de fond du cadre de chaque tuile (`TileView.getTileColor()`) */
+const COULEUR_TUILE: Record<Couleur, string> = {
+  YELLOW: "#ffd700",
+  NAVY: "#000080",
+  MAGENTA: "#ff00ff",
+  REDGREEN: "#006400",
+  TEAL: "#008080",
+};
+
