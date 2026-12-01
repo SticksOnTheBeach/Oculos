@@ -196,3 +196,20 @@ export function nouvellePartieConfig(
   };
 }
 
+export function nouvellePartie(
+  contreIA: boolean,
+  alea: () => number = Math.random,
+): Partie {
+  return nouvellePartieConfig(
+    [
+      { nom: "Joueur 1", couleur: COULEUR_RACK_DEFAUT, ia: false },
+      {
+        nom: contreIA ? "Ordinateur" : "Joueur 2",
+        couleur: COULEUR_RACK_DEFAUT,
+        ia: contreIA,
+      },
+    ],
+    { alea, premierAleatoire: false },
+  );
+}
+
