@@ -435,3 +435,8 @@
     border-color 120ms ease;
 }
 
+.latice-btn-setup:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+}
+
