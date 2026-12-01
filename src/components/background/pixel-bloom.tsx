@@ -48,3 +48,12 @@ const hash = (i: number) => {
   return s - Math.floor(s);
 };
 
+/**
+ * Les "nuages de pixels" façon voxel art. Le canvas remplit son parent
+ * (qui doit être en position relative) et se met en pause hors de l'écran.
+ */
+type Props = {
+  /** true = carrés nets, false = nébuleuse continue */
+  pixelise: Signal<boolean>;
+};
+
