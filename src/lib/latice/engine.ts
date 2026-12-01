@@ -215,3 +215,10 @@ export function nouvellePartie(
 
 // ── Déroulement d'un tour ──────────────────────────────────────────
 
+/** `Referee.getWinner()` : le moins de tuiles restantes (rack + deck). */
+function gagnants(p: Partie): string[] {
+  const reste = p.joueurs.map((j) => j.rack.length + j.deck.length);
+  const mini = Math.min(...reste);
+  return p.joueurs.filter((_, i) => reste[i] === mini).map((j) => j.nom);
+}
+
