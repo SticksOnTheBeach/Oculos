@@ -16,7 +16,7 @@ export function launch(el: HTMLElement, url: string): void {
   // façon imprévisible selon le navigateur. Et cela colle à la métaphore :
   // la Wii quitte son menu pour lancer le jeu.
   const go = () => {
-    window.open(url, "_blank");
+    window.location.href = url;
   };
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
