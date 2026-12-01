@@ -25,11 +25,8 @@
 }
 
 @layer base {
-  body {
-    background: var(--color-paper);
-  }
-
   html {
+    background: var(--color-paper);
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
     scrollbar-width: thin;
