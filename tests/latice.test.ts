@@ -45,3 +45,10 @@ t("voisin discordant refusé", !coupValide(q, 4, 5, rien));
 t("case isolée refusée", !coupValide(q, 0, 0, memeCouleur));
 t("case occupée refusée", !coupValide(q, 4, 4, memeCouleur));
 
+// Un seul voisin discordant invalide tout le coup
+const r2 = nouvellePartie(false);
+r2.plateau[4*9+4] = jaune;                                    // YELLOW BIRD
+r2.plateau[4*9+5] = { couleur: "MAGENTA", forme: "BIRD" };    // partage la forme
+// en 3,5 : voisin bas = MAGENTA/BIRD. Une tuile YELLOW/GECKO ne concorde pas.
+t("un voisin discordant suffit à refuser", !coupValide(r2, 3, 5, { couleur: "YELLOW", forme: "GECKO" }));
+
