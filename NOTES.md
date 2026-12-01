@@ -113,3 +113,9 @@ retirant temporairement l'animation.
 vrai navigateur. Le WebGL et les canvas non plus — en headless la mosaïque
 n'est qu'un aplat dégradé, ce n'est pas un bug.
 
+`IntersectionObserver` ne se déclenche pas de façon fiable sous
+`--virtual-time-budget` : une animation conditionnée au défilement (la bande
+ASCII) peut rester à son état initial d'une capture à l'autre sans que rien ne
+soit cassé. Pour la vérifier, allonger temporairement sa durée et capturer à
+mi-parcours.
+
