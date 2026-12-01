@@ -318,6 +318,28 @@ export const AsciiWord = component$<Props>(({ mot }) => {
       dessiner(depart || reduce ? 1 : 0, false);
     };
 
+    /**
+     * Souffle radial depuis le centre du mot : le nom « explose » sur un coup
+     * de grosse caisse, et le rappel élastique de `animerDrones` le remet en
+     * formation tout seul. C'est ce va-et-vient qui fait le battement — il n'y
+     * a pas de retour à coder.
+     */
+    const pulser = (force: number) => {
+      for (let k = 0; k < drones.length; k++) {
+        const d = drones[k];
+        const dx = d.hx - cxMot;
+        const dy = d.hy - cyMot;
+        const dist = Math.hypot(dx, dy) || 1;
+        // Coefficient propre à chaque drone : sans lui on voit une homothétie
+        // bien nette du mot, pas un essaim qui se disperse.
+        const f = force * 10 * d.agilite * (0.6 + alea(d.i, 11) * 0.8);
+        d.vx += (dx / dist) * f;
+        // Deux fois moins en vertical : la bande est large et plate, une
+        // poussée isotrope éjecterait les drones par le haut et par le bas.
+        d.vy += (dy / dist) * f * 0.5;
+      }
+    };
+
     const boucle = (t: number) => {
       raf = requestAnimationFrame(boucle);
       if (!depart) return; // pas encore entré à l'écran : rien à animer
