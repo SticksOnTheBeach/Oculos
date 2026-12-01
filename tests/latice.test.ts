@@ -83,3 +83,13 @@ w.tourDe = 1;
 finDeTour(w);
 t("fin après 10 cycles", w.terminee === true);
 
+// IA — rack imposé pour que le test soit déterministe
+const x = nouvellePartie(true);
+x.joueurs[0].rack = [jaune];                       // YELLOW / BIRD au centre
+poser(x, 4, 4, jaune);
+finDeTour(x);
+x.joueurs[1].rack = [{ couleur: "YELLOW", forme: "GECKO" }];   // concorde par la couleur
+const coup = coupIA(x);
+t("l'IA trouve un coup", coup !== null);
+t("le coup de l'IA est légal", coup !== null && coupValide(x, coup.r, coup.c, coup.tuile));
+
