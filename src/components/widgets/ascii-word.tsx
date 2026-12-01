@@ -69,6 +69,9 @@ export const AsciiWord = component$<Props>(({ mot }) => {
     let rows = 0;
     let masque: Uint8Array = new Uint8Array(0);
     let drones: Drone[] = [];
+    /** Centre de gravité du mot : origine du souffle sur les basses. */
+    let cxMot = 0;
+    let cyMot = 0;
     let raf = 0;
     let dernier = 0;
     let dernierFrame = 0;
@@ -301,6 +304,17 @@ export const AsciiWord = component$<Props>(({ mot }) => {
       rows = Math.ceil(h / CELL);
       masque = construireMasque();
       drones = construireDrones();
+
+      cxMot = 0;
+      cyMot = 0;
+      for (let k = 0; k < drones.length; k++) {
+        cxMot += drones[k].hx;
+        cyMot += drones[k].hy;
+      }
+      if (drones.length) {
+        cxMot /= drones.length;
+        cyMot /= drones.length;
+      }
       dessiner(depart || reduce ? 1 : 0, false);
     };
 
