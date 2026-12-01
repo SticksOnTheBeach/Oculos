@@ -119,3 +119,8 @@ ASCII) peut rester à son état initial d'une capture à l'autre sans que rien n
 soit cassé. Pour la vérifier, allonger temporairement sa durée et capturer à
 mi-parcours.
 
+Chrome headless scrolle mal sur les ancres (`/#domaines`) : la capture part
+souvent au mauvais endroit. Plus fiable : capturer la page entière avec une
+grande `--window-size`, puis recadrer en réaffichant le PNG dans une page
+`<img>` décalée en `top: -Npx`. `sips --cropOffset` est ignoré.
+
