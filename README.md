@@ -28,3 +28,5 @@ Tout le texte est dans `src/data/`. Tu n'as pas besoin de toucher aux composants
 - **Liens de projets** : ajoute `url: "https://github.com/..."` au projet. Un bouton « Voir le projet » apparaît.
 - **Années** de la frise (`timeline`) : à vérifier.
 
+## Heatmap GitHub
+
