@@ -131,6 +131,7 @@
      Flou modéré, pas maximal : camelon reste à blur(3.5px) pour garder son
      fond ASCII lisible à travers les cartes. À 34px il ne restait qu'un aplat
      gris. 16px laisse deviner la texture tout en givrant la surface. */
+  -webkit-backdrop-filter: blur(16px) saturate(190%) brightness(1.04);
   backdrop-filter: blur(16px) saturate(190%) brightness(1.04);
 }
 
