@@ -213,7 +213,10 @@ export default component$(() => {
             <IosMusicWidget volume={volume} />
           </BentoCard>
 
-          <BentoCard label="Contrôles" class="md:col-span-3 lg:col-span-3">
+          <BentoCard
+            label="Contrôles"
+            class="[--radius-card:47px] md:col-span-3 lg:col-span-3"
+          >
             <IosSlidersWidget brightness={brightness} volume={volume} />
           </BentoCard>
 
