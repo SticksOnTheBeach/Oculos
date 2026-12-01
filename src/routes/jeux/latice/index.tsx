@@ -24,3 +24,9 @@ import {
   type Tuile,
 } from "~/lib/latice/engine";
 
+const FOND_CASE: Record<string, string> = {
+  SUN: "/jeux/latice/bg_sun.webp",
+  MOON: "/jeux/latice/bg_moon.webp",
+  NORMAL: "/jeux/latice/bg_sea.webp",
+};
+
