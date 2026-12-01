@@ -21,3 +21,5 @@ Ne **jamais** doubler `backdrop-filter` avec `-webkit-backdrop-filter` dans un
 Chrome ignore : il ne reste plus aucun flou. On déclare la standard seule, il
 ajoute le préfixe lui-même. (voir `glass` et `glass-dark` dans `global.css`)
 
+### 2. Un fond opaque sur `<body>` masque les couches en z-index négatif
+
