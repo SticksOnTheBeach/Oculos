@@ -56,3 +56,11 @@ const COULEURS_JOUEUR = [
 
 type Ecran = "menu" | "setup" | "game" | "win";
 
+type DraftJoueur = {
+  nom: string;
+  couleur: string;
+  ia: boolean;
+  erreur: string;
+  erreurOrange: boolean;
+};
+
