@@ -6,3 +6,29 @@ import { domains, projects } from "~/data/projects";
 import { stack } from "~/data/stack";
 import { getGithubStats } from "~/lib/github";
 
+import { AsciiBackground } from "~/components/background/ascii-background";
+import { AsciiWord } from "~/components/widgets/ascii-word";
+import { Aurora } from "~/components/background/aurora";
+import { CarModel } from "~/components/background/car-model";
+import { PixelBloom } from "~/components/background/pixel-bloom";
+import { MosaicTime } from "~/components/widgets/mosaic-time";
+import { BentoCard } from "~/components/bento/bento-card";
+import { DomainCard } from "~/components/sections/domain-card";
+import { HeroCard } from "~/components/sections/hero-card";
+import { Nav } from "~/components/sections/nav";
+import { ProjectAccordion } from "~/components/sections/project-accordion";
+import { StatusBar } from "~/components/sections/status-bar";
+import { Clock } from "~/components/widgets/clock";
+import { DroneModel } from "~/components/widgets/drone-model";
+import { GithubHeatmap } from "~/components/widgets/github-heatmap";
+import { GlitchText } from "~/components/widgets/glitch-text";
+import {
+  IosAlbumsWidget,
+  IosMusicWidget,
+  IosSlidersWidget,
+} from "~/components/widgets/ios-widgets";
+import { MediaTile } from "~/components/widgets/media-tile";
+import { StackGrid } from "~/components/widgets/stack-grid";
+import { Timeline } from "~/components/widgets/timeline";
+import { ZeboNotch } from "~/components/widgets/zebo-notch";
+
