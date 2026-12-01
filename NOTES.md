@@ -55,6 +55,19 @@ temps par un fondu `mask-image`, puis annulé. Le verre
 (`glass frame rounded-card overflow-hidden`) rogne proprement aux coins
 arrondis, il n'y a rien à masquer en plus.
 
+### 3 ter. Quand l'écart dépasse le rayon, rien d'arrondi ne colle
+
+Corollaire de la règle ci-dessus, et c'est le piège : si
+`bordure + padding` est SUPÉRIEUR au rayon du conteneur, le rayon intérieur
+calculé est négatif — autrement dit **aucun** élément arrondi ne peut garder
+un écart constant, il faudrait qu'il soit carré.
+
+C'était le cas des pilules Luminosité / Volume : carte en rayon 20, bordure 1,
+padding 20, soit 21 px d'écart. Les pilules à 26 px s'écartaient d'une dizaine
+de pixels dans les coins. Il n'y a que deux vraies sorties : rendre l'intérieur
+carré, ou arrondir davantage le conteneur. Retenu : carte à 32, padding à 12,
+pilules à 19.
+
 ### 4. Qwik — réactivité et événements
 
 - Une **fonction auto-invoquée dans le JSX** (`{(() => {...})()}`) n'est pas
