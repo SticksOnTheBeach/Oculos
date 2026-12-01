@@ -168,3 +168,14 @@ installé ; voir `tests/README.md` pour la commande (esbuild + node).
 
 ### Pistes non prises
 
+- `public/stack/linux.svg` : 193 Ko (75 Ko gzip), soit 80 % du poids de TOUTES
+  les icônes de la stack. C'est un vrai vectoriel (Tux officiel, des centaines
+  de dégradés), pas un bitmap tracé. Un Tux simplifié tomberait à ~3 Ko.
+- `public/models` pèse 9,3 Mo, dont 7,8 pour la F1 — géométrie pure
+  (249 k triangles) vue à travers un `blur(7px)`. Il faut `gltf-transform`
+  (simplify + meshopt) pour y toucher.
+- `matrix-dots.jpg` fait 736×1308 pour 325 Ko : à redimensionner si la tuile
+  qui l'affiche est nettement plus petite.
+- `src/components/widgets/drone-wireframe.tsx` n'est importé nulle part. Non
+  supprimé faute de Git, et sans coût au bundle puisqu'il n'est pas importé.
+
