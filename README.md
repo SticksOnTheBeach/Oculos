@@ -21,3 +21,10 @@ Tout le texte est dans `src/data/`. Tu n'as pas besoin de toucher aux composants
 
 À compléter (cherche `TODO`) :
 
+- **Email, LinkedIn** : les liens vides sont masqués. Sans email, le bouton « Me contacter » ouvre ton GitHub.
+- **Photo** : mets `public/me.jpg`, puis écris `photo: "/me.jpg"`. Sinon le « M » en pixels s'affiche à la place.
+- **CV** : mets `public/cv.pdf`, puis écris `cv: "/cv.pdf"`.
+- **Captures de projets** : mets `public/projects/auris.png`, puis ajoute `screenshot: "/projects/auris.png"` au projet. Sinon une fiche façon terminal est générée.
+- **Liens de projets** : ajoute `url: "https://github.com/..."` au projet. Un bouton « Voir le projet » apparaît.
+- **Années** de la frise (`timeline`) : à vérifier.
+
