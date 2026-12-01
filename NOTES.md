@@ -44,3 +44,9 @@ touche — **de côté comme en diagonale**. La diagonale est le cas qu'on oubli
 deux tuiles en diagonale ne partagent qu'un point, mais deux coins arrondis qui
 s'y rejoignent creusent un losange de fond bien visible.
 
+La règle vit dans `DOMAIN_CORNERS` (`index.tsx`), en `lg:rounded-<coin>-none`
+par-dessus le `rounded-card` de la tuile. Si tu déplaces une tuile dans
+`DOMAIN_POSITIONS`, **refais ses coins et ceux de tous ses voisins, diagonales
+comprises.** En dessous de `lg` la grille change de forme : on garde `gap-2`
+et des tuiles entièrement arrondies, les jointures y seraient fausses.
+
