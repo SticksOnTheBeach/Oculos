@@ -16,21 +16,21 @@ const t = (nom: string, cond: boolean) => {
   }
 };
 
-// 1. Initialisation lancée depuis la droite vers la gauche
+// 1. Initialisation : chute depuis le haut
 {
   const corps = creerCorps([
     { x: 0, y: 0, w: 300, h: 180 },
-    { x: 310, y: 0, w: 220, h: 180 },
-    { x: 540, y: 0, w: 200, h: 180 },
+    { x: 0, y: 190, w: 220, h: 180 },
+    { x: 0, y: 380, w: 200, h: 180 },
   ]);
   t("3 corps créés", corps.length === 3);
   t(
-    "tous partent décalés à droite (x > 0) et lancés vers la gauche (vx < 0)",
-    corps.every((c) => c.x > 0 && c.vx < -15),
+    "tous partent au-dessus (y < 0) et tombent vers le bas (vy > 0)",
+    corps.every((c) => c.y < 0 && c.vy > 15),
   );
   t(
-    "les colonnes de droite partent plus loin pour rattraper et cogner celles de gauche",
-    corps[2].x > corps[0].x,
+    "les rangées basses partent de plus haut, pour se poser après celles du haut",
+    corps[2].y < corps[0].y,
   );
 }
 
@@ -99,7 +99,7 @@ const t = (nom: string, cond: boolean) => {
   t("pas de collision à distance", resoudreCollision(a, b) === false);
 }
 
-// 4. Simulation complète : arrivée rapide de droite, butée à gauche, carambolage, puis mise en place
+// 4. Simulation complète : chute depuis le haut, atterrissage, rebond, mise en place
 {
   const corps = creerCorps([
     { x: 0, y: 0, w: 320, h: 200 },
@@ -112,19 +112,21 @@ const t = (nom: string, cond: boolean) => {
   let elapsed = 0;
   let actif = true;
   let steps = 0;
-  let buteeAtteinte = false;
-  let rebondDroite = false;
+  let descenduSousLaCase = false;
+  let rebondVersLeHaut = false;
+  const departY = corps[0].y;
 
   while (actif && steps < 200) {
     elapsed += 16.67;
     actif = stepGravite(corps, 1, elapsed);
     steps++;
-    if (corps[0].homeX + corps[0].x <= -17) buteeAtteinte = true;
-    if (buteeAtteinte && corps[0].vx > 2) rebondDroite = true;
+    if (corps[0].y >= -0.5) descenduSousLaCase = true;
+    if (descenduSousLaCase && corps[0].vy < -2) rebondVersLeHaut = true;
   }
 
-  t("le widget de tête percute la butée gauche", buteeAtteinte);
-  t("le widget de tête rebondit vers la droite après la butée", rebondDroite);
+  t("le widget de tête part bien au-dessus de sa case", departY < -300);
+  t("il descend jusqu'à toucher sa case", descenduSousLaCase);
+  t("il rebondit vers le haut après l'atterrissage", rebondVersLeHaut);
   t("la simulation se termine en moins de 2,2 s", !actif && elapsed <= 2100);
   t(
     "tous les widgets reviennent près de leur case (|x|,|y| < 2 px, |rot| < 1°)",
