@@ -89,3 +89,5 @@ La carte est maintenant en `flex flex-col`. Un contenu qui doit la remplir
 prend `min-h-0 flex-1`, **jamais `h-full`**. Le `min-h-0` compte : sans lui un
 élément flex refuse de passer sous la taille de son contenu.
 
+### 7. Grille CSS : le placement automatique suit l'ordre du DOM
+
