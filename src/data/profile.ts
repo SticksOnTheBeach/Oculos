@@ -62,3 +62,32 @@ export type TimelineItem = {
   upcoming?: boolean;
 };
 
+/** TODO : vérifie les années */
+export const timeline: TimelineItem[] = [
+  {
+    period: "2025",
+    title: "Baccalauréat",
+    place: "Lycée",
+    detail: "Option maths expertes (arithmétique, congruences).",
+  },
+  {
+    period: "2025 — 2028",
+    title: "BUT Informatique",
+    place: "IUT du Limousin",
+    detail: "Dev full-stack, réseaux, programmation système, cryptographie.",
+  },
+  {
+    period: "2027",
+    title: "Stage de BUT 2",
+    place: "Recherche en cours",
+    detail: "Idéalement en réseaux, sécurité ou systèmes embarqués.",
+    upcoming: true,
+  },
+  {
+    period: "Après le BUT",
+    title: "Cycle ingénieur",
+    place: "Parcours cybersécurité",
+    detail: "Objectif : travailler dans les réseaux et la sécurité.",
+    upcoming: true,
+  },
+];
