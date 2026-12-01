@@ -487,3 +487,9 @@
   box-shadow: 2px 4px 7px rgba(0, 0, 0, 0.6);
 }
 
+.latice-pixel-close:active {
+  background-color: #9c2820;
+  border-color: #9c2820 #ff6b5c #ff6b5c #9c2820;
+  box-shadow: none;
+}
+
