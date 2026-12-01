@@ -133,3 +133,11 @@ export function points(p: Partie, r: number, c: number, t: Tuile): number {
 
 // ── Mise en place ──────────────────────────────────────────────────
 
+/** `Game.createTiles()` : deux exemplaires de chaque combinaison, soit 60. */
+function toutesLesTuiles(): Tuile[] {
+  const t: Tuile[] = [];
+  for (const couleur of COULEURS)
+    for (const forme of FORMES) t.push({ couleur, forme }, { couleur, forme });
+  return t;
+}
+
