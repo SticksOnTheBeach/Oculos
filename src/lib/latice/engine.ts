@@ -57,3 +57,5 @@ export type ConfigJoueur = {
   ia?: boolean;
 };
 
+export const COULEUR_RACK_DEFAUT = "rgba(168,216,168,0.3)";
+
