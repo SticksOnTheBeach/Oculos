@@ -23,3 +23,8 @@ ajoute le préfixe lui-même. (voir `glass` et `glass-dark` dans `global.css`)
 
 ### 2. Un fond opaque sur `<body>` masque les couches en z-index négatif
 
+Ordre de peinture CSS : les enfants à z-index négatif passent **avant** les
+fonds des descendants en flux. `<body class="bg-...">` recouvrait donc `Aurora`
+(-z-20) et le canvas ASCII (-z-10). Le fond de page vit sur `<html>`, dans
+`global.css`. Ne pas remettre de couleur de fond sur `<body>`.
+
