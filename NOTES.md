@@ -38,3 +38,9 @@ redéfinit la transmet à ses enfants.
 `rounded-[23px]` (= `32 − 1 − 8`) qu'on lit dans de vieilles captures n'a plus
 d'objet.
 
+En grand écran les tuiles se collent (`lg:gap-0`) et **n'arrondissent que les
+coins qui donnent sur le vide**. Un coin reste carré dès qu'une autre tuile le
+touche — **de côté comme en diagonale**. La diagonale est le cas qu'on oublie :
+deux tuiles en diagonale ne partagent qu'un point, mais deux coins arrondis qui
+s'y rejoignent creusent un losange de fond bien visible.
+
