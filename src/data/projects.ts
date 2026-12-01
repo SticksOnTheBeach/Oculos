@@ -101,3 +101,16 @@ export const projects: Project[] = [
   },
 ];
 
+export type Domain = {
+  id: DomainId;
+  title: string;
+  /** Couleur de fond de la carte (les codes HEX/RGB/HSL… sont calculés automatiquement) */
+  color: string;
+  /**
+   * Ce que tu as fait dans ce domaine.
+   * ATTENTION : plus affiché nulle part depuis le retrait du panneau de
+   * survol. Les données sont gardées en attendant de leur trouver une place.
+   */
+  items: { name: string; detail: string }[];
+};
+
