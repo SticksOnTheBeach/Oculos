@@ -57,3 +57,109 @@ type Props = {
   pixelise: Signal<boolean>;
 };
 
+export const PixelBloom = component$<Props>(({ pixelise }) => {
+  const canvas = useSignal<HTMLCanvasElement>();
+
+  // eslint-disable-next-line qwik/no-use-visible-task -- animation canvas côté navigateur
+  useVisibleTask$(({ cleanup }) => {
+    const el = canvas.value;
+    const ctx = el?.getContext("2d");
+    if (!el || !ctx) return;
+
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let w = 0;
+    let h = 0;
+    let raf = 0;
+    let visible = true;
+    let last = 0;
+
+    const resize = () => {
+      w = el.clientWidth;
+      h = el.clientHeight;
+      el.width = w * dpr;
+      el.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(performance.now());
+    };
+
+    const draw = (t: number) => {
+      ctx.clearRect(0, 0, w, h);
+      const cols = Math.ceil(w / CELL);
+      const rows = Math.ceil(h / CELL);
+      const unit = Math.max(w, 600);
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const px = col * CELL;
+          const py = row * CELL;
+          let best = 0;
+          let pal = FIRE;
+
+          for (const b of BLOBS) {
+            // le blob "respire" et dérive un peu
+            const bx = (b.x + Math.sin(t * b.speed + b.phase) * 0.03) * w;
+            const by = (b.y + Math.cos(t * b.speed * 1.3 + b.phase) * 0.05) * h;
+            const r =
+              b.r * unit * (0.9 + 0.1 * Math.sin(t * b.speed * 2 + b.phase));
+            const dx = (px - bx) / r;
+            const dy = (py - by) / r;
+            const v = Math.exp(-(dx * dx + dy * dy) * 1.6);
+            if (v > best) {
+              best = v;
+              pal = b.palette;
+            }
+          }
+
+          // texture : chaque case scintille à son rythme
+          const id = row * 9973 + col;
+          const flicker = 0.55 + 0.45 * Math.sin(t * 0.0016 + hash(id) * 6.28);
+          const v = best * (0.6 + 0.4 * flicker) + (hash(id + 7) - 0.5) * 0.22;
+          if (v < 0.2) continue;
+
+          const idx = Math.min(pal.length - 1, Math.floor(v * pal.length));
+          const [r, g, b] = pal[idx];
+          ctx.fillStyle = `rgba(${r},${g},${b},${Math.min(1, 0.3 + v * 0.85)})`;
+          const ecart = pixelise.value ? GAP : 0;
+          ctx.fillRect(px, py, CELL - ecart, CELL - ecart);
+        }
+      }
+    };
+
+    const loop = (t: number) => {
+      raf = requestAnimationFrame(loop);
+      if (!visible || t - last < 50) return;
+      last = t;
+      draw(t);
+    };
+
+    const ro = new ResizeObserver(resize);
+    ro.observe(el);
+    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    io.observe(el);
+
+    resize();
+    if (!reduce) raf = requestAnimationFrame(loop);
+
+    cleanup(() => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+    });
+  });
+
+  return (
+    <canvas
+      ref={canvas}
+      aria-hidden="true"
+      class={[
+        "pointer-events-none absolute inset-0 h-full w-full transition-[filter] duration-500 motion-reduce:transition-none",
+        // Le lissage est un filtre CSS, pas un `ctx.filter` : celui-ci
+        // s'appliquerait à chacun des milliers de rectangles, un par un.
+        pixelise.value ? "" : "blur-[7px]",
+      ]}
+    />
+  );
+});
