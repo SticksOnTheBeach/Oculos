@@ -93,3 +93,5 @@ const memeTuile = (a: Tuile, b: Tuile) =>
 export const concordent = (a: Tuile, b: Tuile) =>
   a.couleur === b.couleur || a.forme === b.forme;
 
+export const plateauVide = (p: Partie) => p.plateau.every((c) => c === null);
+
