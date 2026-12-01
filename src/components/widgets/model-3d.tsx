@@ -161,14 +161,34 @@ export const Model3D = component$<Props>(
               if (pixelise) {
                 model.traverse((o) => {
                   const mat = (o as import("three").Mesh).material;
-                  for (const m of Array.isArray(mat) ? mat : [mat]) {
-                    const tex = (
-                      m as { map?: import("three").Texture } | undefined
-                    )?.map;
-                    if (!tex) continue;
-                    tex.magFilter = THREE.NearestFilter;
-                    tex.minFilter = THREE.NearestMipmapNearestFilter;
-                    tex.needsUpdate = true;
+                  for (const raw of Array.isArray(mat) ? mat : [mat]) {
+                    const m = raw as
+                      | (import("three").MeshStandardMaterial & {
+                          transmission?: number;
+                        })
+                      | undefined;
+                    if (!m) continue;
+
+                    for (const tex of [m.map, m.emissiveMap]) {
+                      if (!tex) continue;
+                      tex.magFilter = THREE.NearestFilter;
+                      tex.minFilter = THREE.NearestMipmapNearestFilter;
+                      tex.needsUpdate = true;
+                    }
+
+                    // Les exports Minecraft posent `alphaMode: BLEND` sur les
+                    // blocs découpés (trappes, lanternes, chaînes, fleurs…),
+                    // ce qui casse le tri de profondeur à la rotation. Seule
+                    // l'eau (`transmission > 0`) doit rester translucide.
+                    if (
+                      m.transparent &&
+                      !(m.transmission && m.transmission > 0)
+                    ) {
+                      m.alphaTest = 0.5;
+                      m.transparent = false;
+                      m.depthWrite = true;
+                      m.needsUpdate = true;
+                    }
                   }
                 });
               }
