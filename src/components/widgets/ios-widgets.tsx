@@ -5,7 +5,12 @@ import {
   useVisibleTask$,
   type Signal,
 } from "@builder.io/qwik";
-import { brancherMedia, contexte, entree } from "~/lib/pulse-audio";
+import {
+  brancherMedia,
+  contexte,
+  definirVolumeLecteur,
+  entree,
+} from "~/lib/pulse-audio";
 
 type Piste = {
   id: string;
@@ -215,6 +220,8 @@ export const IosMusicWidget = component$<{ volume: Signal<number> }>(
       const audio = audioRef.value;
       if (audio) audio.volume = vol / 100;
       majVolumeSynth(vol);
+      // Le nom en ASCII s'en sert pour doser la puissance de son battement.
+      definirVolumeLecteur(vol);
 
       const id = window.setInterval(() => {
         if (!lecture.value) return;
