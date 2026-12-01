@@ -4,12 +4,20 @@ import {
   useVisibleTask$,
   type QRL,
 } from "@builder.io/qwik";
+import { IntroMusicPlayer } from "~/components/sections/intro-music-player";
 import {
+  creerEssaimAscii,
   glyphePourLuminance,
+  impulsionBassesEssaim,
+  impulsionClicEssaim,
   indexPixelWebGL,
   luminancePixel,
+  stepEssaimAscii,
+  type CurseurEssaim,
+  type EssaimAscii,
 } from "~/lib/ascii-3d";
 import { calculerCadrage } from "~/lib/model3d";
+import { frappeBasses, volumeLecteur } from "~/lib/pulse-audio";
 
 type Props = {
   /** `true` dès que l'utilisateur a cliqué sur la flèche : le rideau glisse vers la gauche. */
@@ -19,6 +27,9 @@ type Props = {
 };
 
 const FOND_CHARS = "01.:;~+-=x*<>|/\\[]{}#_";
+const DENSES = "@#%$&8WM0B";
+const SEUIL_FRAPPE = 0.03;
+const REPOS_BATTEMENT = 170;
 
 /**
  * Écran d'introduction monochrome :
@@ -26,13 +37,16 @@ const FOND_CHARS = "01.:;~+-=x*<>|/\\[]{}#_";
  *  - grille d'ASCII sombre sur tout l'écran ;
  *  - la F1 3D (/models/f1.glb) est rendue hors écran dans un petit tampon
  *    WebGL (cols × rows) puis convertie en temps réel en ASCII blanc pur ;
- *  - la flèche latérale à droite est l'unique déclencheur du glissement vers
+ *  - cliquer ou survoler la F1 déclenche la même animation d'essaim de drones
+ *    ASCII que sur « MAEL » (explosion radiale, tourbillon au survol et
+ *    pulsation sur les basses du lecteur musique iPhone en bas d'écran) ;
+ *  - la flèche latérale à droite reste l'unique déclencheur du glissement vers
  *    le portfolio.
  */
 export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
   const canvasRef = useSignal<HTMLCanvasElement>();
 
-  // eslint-disable-next-line qwik/no-use-visible-task -- rendu WebGL hors écran + canvas 2D ASCII
+  // eslint-disable-next-line qwik/no-use-visible-task -- rendu WebGL hors écran + canvas 2D ASCII interactif
   useVisibleTask$(({ cleanup }) => {
     const el = canvasRef.value;
     const ctx = el?.getContext("2d");
@@ -52,6 +66,13 @@ export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
     let h = 0;
     let fondChars: string[] = [];
     let pixels: Uint8Array = new Uint8Array(0);
+    let essaim: EssaimAscii = creerEssaimAscii(1, 1, CELL);
+    let cxF1 = 0;
+    let cyF1 = 0;
+    let actifPhysique = false;
+    let dernierBattement = 0;
+    const curseur: CurseurEssaim = { actif: false, x: 0, y: 0, vx: 0, vy: 0 };
+
     let teardown3D: (() => void) | null = null;
     let rendre3D: ((t: number) => boolean) | null = null;
     let redim3D: ((c: number, r: number) => void) | null = null;
@@ -73,42 +94,112 @@ export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
         () => FOND_CHARS[(Math.random() * FOND_CHARS.length) | 0],
       );
       pixels = new Uint8Array(cols * rows * 4);
+      essaim = creerEssaimAscii(cols, rows, CELL);
+      cxF1 = w / 2;
+      cyF1 = h / 2;
       redim3D?.(cols, rows);
     };
 
-    const dessiner = (a3D: boolean) => {
+    /** Vérifie si `(x, y)` touche la silhouette active de la F1 (marge souple). */
+    const estSurF1 = (x: number, y: number, rayonCells = 3): boolean => {
+      const c0 = Math.floor(x / CELL);
+      const r0 = Math.floor(y / CELL);
+      const rMin = Math.max(0, r0 - rayonCells);
+      const rMax = Math.min(rows - 1, r0 + rayonCells);
+      const cMin = Math.max(0, c0 - rayonCells);
+      const cMax = Math.min(cols - 1, c0 + rayonCells);
+      for (let r = rMin; r <= rMax; r++) {
+        const rowOff = r * cols;
+        for (let c = cMin; c <= cMax; c++) {
+          if (essaim.lum[rowOff + c] > 0.02) return true;
+        }
+      }
+      return false;
+    };
+
+    /** Met à jour la carte de luminance de l'essaim depuis le tampon WebGL. */
+    const synchroniserSilhouette = () => {
+      let sx = 0;
+      let sy = 0;
+      let n = 0;
+      const { lum, offX, offY } = essaim;
+
+      for (let r = 0; r < rows; r++) {
+        const y = r * CELL + CELL / 2;
+        const rowOff = r * cols;
+        for (let c = 0; c < cols; c++) {
+          const idx = rowOff + c;
+          const p = indexPixelWebGL(c, r, cols, rows);
+          if (pixels[p + 3] > 20) {
+            lum[idx] = Math.max(
+              0.08,
+              luminancePixel(pixels[p], pixels[p + 1], pixels[p + 2]),
+            );
+            sx += c * CELL + CELL / 2;
+            sy += y;
+            n++;
+          } else if (Math.abs(offX[idx]) > 0.6 || Math.abs(offY[idx]) > 0.6) {
+            // Un glyphe éjecté par un clic reste visible tant qu'il vole
+            lum[idx] *= 0.94;
+          } else {
+            lum[idx] = 0;
+          }
+        }
+      }
+
+      if (n > 0) {
+        cxF1 = sx / n;
+        cyF1 = sy / n;
+      }
+    };
+
+    const dessiner = () => {
       // Fond noir pur, zéro lumière
       ctx.fillStyle = "#000000";
       ctx.fillRect(0, 0, w, h);
 
-      // 1. ASCII noir / anthracite sur toute la surface (hors silhouette F1)
-      // 2. ASCII blanc pur exactement à l'emplacement 3D de la F1
+      const { lum, offX, offY, velX, velY } = essaim;
+
+      // Passe 1 : ASCII sombre partout (sauf sous les cellules fixes de la F1)
+      ctx.fillStyle = "#1c1c20";
       for (let r = 0; r < rows; r++) {
         const y = r * CELL + CELL / 2;
+        const rowOff = r * cols;
         for (let c = 0; c < cols; c++) {
-          const idxCell = r * cols + c;
-          const x = c * CELL + CELL / 2;
-
-          if (a3D) {
-            const p = indexPixelWebGL(c, r, cols, rows);
-            const alpha = pixels[p + 3];
-            if (alpha > 20) {
-              const lum = luminancePixel(
-                pixels[p],
-                pixels[p + 1],
-                pixels[p + 2],
-              );
-              const ch = glyphePourLuminance(lum);
-              const opacite = 0.45 + lum * 0.55;
-              ctx.fillStyle = `rgb(255 255 255 / ${opacite.toFixed(2)})`;
-              ctx.fillText(ch, x, y);
-              continue;
-            }
+          const idx = rowOff + c;
+          if (
+            lum[idx] > 0.02 &&
+            Math.abs(offX[idx]) < 1.2 &&
+            Math.abs(offY[idx]) < 1.2
+          ) {
+            continue;
           }
+          ctx.fillText(fondChars[idx], c * CELL + CELL / 2, y);
+        }
+      }
 
-          // Hors F1 : ASCII sombre très discret sur fond noir pur
-          ctx.fillStyle = "#1c1c20";
-          ctx.fillText(fondChars[idxCell], x, y);
+      // Passe 2 : essaim ASCII blanc pur de la F1 (fixe ou en vol)
+      for (let r = 0; r < rows; r++) {
+        const hy = r * CELL + CELL / 2;
+        const rowOff = r * cols;
+        for (let c = 0; c < cols; c++) {
+          const idx = rowOff + c;
+          const l = lum[idx];
+          if (l <= 0.02) continue;
+
+          const ox = offX[idx];
+          const oy = offY[idx];
+          const depl = Math.hypot(ox, oy);
+          const vitesse = Math.hypot(velX[idx], velY[idx]);
+          const effort = Math.min(1, depl / 26 + vitesse / 5.5);
+
+          const ch =
+            effort > 0.22
+              ? DENSES[(idx + ((vitesse * 3) | 0)) % DENSES.length]
+              : glyphePourLuminance(l);
+          const opacite = effort > 0.18 ? 1 : 0.45 + l * 0.55;
+          ctx.fillStyle = `rgb(255 255 255 / ${opacite.toFixed(2)})`;
+          ctx.fillText(ch, c * CELL + CELL / 2 + ox, hy + oy);
         }
       }
     };
@@ -133,7 +224,7 @@ export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
       camera.position.set(0, 1.25, 4.9);
-      camera.lookAt(0, 0, 0);
+      camera.lookAt(0, -0.18, 0);
 
       // Éclairage studio strictement monochrome pour un relief ASCII blanc net
       const ambiante = new THREE.AmbientLight(0xffffff, 0.32);
@@ -185,7 +276,10 @@ export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
           pret = true;
           if (reduce) {
             pivot.rotation.y = 0.65;
-            if (rendre3D?.(0)) dessiner(true);
+            if (rendre3D?.(0)) {
+              synchroniserSilhouette();
+              dessiner();
+            }
           }
         },
         undefined,
@@ -216,48 +310,129 @@ export const IntroOverlay = component$<Props>(({ glissement, onEntrer$ }) => {
       };
     })();
 
-    let dernier = 0;
+    const onPointerMove = (e: PointerEvent) => {
+      if (reduce) return;
+      const rect = el.getBoundingClientRect();
+      const nx = e.clientX - rect.left;
+      const ny = e.clientY - rect.top;
+      const surF1 = estSurF1(nx, ny, 3);
+      el.style.cursor = surF1 ? "crosshair" : "default";
+
+      if (curseur.actif) {
+        curseur.vx = Math.max(-28, Math.min(28, nx - curseur.x));
+        curseur.vy = Math.max(-28, Math.min(28, ny - curseur.y));
+      } else {
+        curseur.vx = 0;
+        curseur.vy = 0;
+      }
+      curseur.x = nx;
+      curseur.y = ny;
+      curseur.actif = surF1;
+      if (surF1) actifPhysique = true;
+    };
+
+    const onPointerLeave = () => {
+      curseur.actif = false;
+      curseur.vx = 0;
+      curseur.vy = 0;
+      el.style.cursor = "default";
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (reduce) return;
+      const rect = el.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      if (!estSurF1(cx, cy, 4)) return;
+
+      const rayon = Math.max(220, Math.min(w, h) * 0.4);
+      if (impulsionClicEssaim(essaim, cx, cy, rayon, 20) > 0) {
+        actifPhysique = true;
+      }
+    };
+
+    let dernier3D = 0;
+    let dernierFrame = 0;
     const boucle = (t: number) => {
       raf = requestAnimationFrame(boucle);
-      if (t - dernier < 33) return; // ~30 images/s fluides
-      dernier = t;
 
-      // Léger renouvellement d'une poignée de glyphes du fond sombre
-      const mut = Math.max(4, (fondChars.length * 0.008) | 0);
-      for (let i = 0; i < mut; i++) {
-        const k = (Math.random() * fondChars.length) | 0;
-        fondChars[k] = FOND_CHARS[(Math.random() * FOND_CHARS.length) | 0];
+      // Sondage audio à chaque image pour les battements du lecteur iPhone
+      const frappe = reduce ? 0 : frappeBasses();
+      if (frappe > SEUIL_FRAPPE && t - dernierBattement > REPOS_BATTEMENT) {
+        dernierBattement = t;
+        impulsionBassesEssaim(essaim, cxF1, cyF1, frappe, volumeLecteur());
+        actifPhysique = true;
       }
 
-      const a3D = rendre3D?.(t) ?? false;
-      dessiner(a3D);
+      const maj3D = t - dernier3D >= 33;
+      if (maj3D) {
+        dernier3D = t;
+        const mut = Math.max(4, (fondChars.length * 0.008) | 0);
+        for (let i = 0; i < mut; i++) {
+          const k = (Math.random() * fondChars.length) | 0;
+          fondChars[k] = FOND_CHARS[(Math.random() * FOND_CHARS.length) | 0];
+        }
+        if (rendre3D?.(t)) synchroniserSilhouette();
+      }
+
+      if (actifPhysique || curseur.actif) {
+        const dt = Math.min(
+          2.2,
+          Math.max(0.4, (t - (dernierFrame || t)) / 16.67),
+        );
+        dernierFrame = t;
+        actifPhysique = stepEssaimAscii(essaim, dt, t, curseur);
+        curseur.vx *= 0.72;
+        curseur.vy *= 0.72;
+        dessiner();
+        return;
+      }
+
+      dernierFrame = 0;
+      if (maj3D) dessiner();
     };
 
     initialiserGrille();
-    dessiner(false);
+    dessiner();
     if (!reduce) raf = requestAnimationFrame(boucle);
 
     window.addEventListener("resize", initialiserGrille);
+    el.addEventListener("pointermove", onPointerMove, { passive: true });
+    el.addEventListener("pointerleave", onPointerLeave);
+    el.addEventListener("pointerdown", onPointerDown);
+
     cleanup(() => {
       stop = true;
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", initialiserGrille);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerleave", onPointerLeave);
+      el.removeEventListener("pointerdown", onPointerDown);
       teardown3D?.();
     });
   });
 
   return (
     <>
-      {/* Rideau d'intro : fond noir pur + ASCII sombre partout + F1 en ASCII blanc */}
+      {/* Rideau d'intro : fond noir pur + ASCII sombre partout + F1 ASCII blanc cliquable */}
       <div
-        aria-hidden="true"
         class={[
-          "pointer-events-none fixed inset-0 z-[40] overflow-hidden bg-black transition-transform duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-          glissement ? "-translate-x-full" : "translate-x-0",
+          "fixed inset-0 z-[40] overflow-hidden bg-black transition-transform duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          glissement
+            ? "pointer-events-none -translate-x-full"
+            : "pointer-events-auto translate-x-0",
         ]}
       >
-        <canvas ref={canvasRef} class="absolute inset-0 h-full w-full" />
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label="Formule 1 en ASCII blanc cliquable sur fond noir"
+          class="absolute inset-0 h-full w-full"
+        />
       </div>
+
+      {/* Lecteur musique façon écran verrouillé iPhone */}
+      <IntroMusicPlayer glissement={glissement} />
 
       {/* Flèche latérale monochrome à droite : SEUL déclencheur de l'entrée */}
       <div
