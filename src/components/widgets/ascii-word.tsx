@@ -259,8 +259,8 @@ export const AsciiWord = component$<Props>(({ mot }) => {
           const retard = alea(d.i, 5) * 0.4;
           const q = Math.min(1, Math.max(0, (p - retard) / (1 - retard)));
           const e = 1 - Math.pow(1 - q, 3);
-          const sx = Math.random() * w;
-          const sy = Math.random() * h;
+          const sx = alea(d.i, 3) * w;
+          const sy = alea(d.i, 4) * h;
           x = sx + (d.hx - sx) * e;
           y = sy + (d.hy - sy) * e;
         }
