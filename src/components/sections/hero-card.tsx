@@ -62,13 +62,16 @@ export const HeroCard = component$(() => (
           class="h-full w-full object-cover"
         />
       ) : (
-        /* Pas de photo : la F1 tourne à sa place. Halo bleu Red Bull et cœur
-           corail, les deux teintes de la voiture. */
+        /* Pas de photo : le temple japonais tourne à sa place. Halo violet
+           crépusculaire et cœur vermillon, les teintes d'un torii au couchant.
+           `pixelise` est obligatoire ici : c'est une construction Minecraft,
+           ses textures 16×16 doivent rester nettes. */
         <Model3D
-          src="/models/f1.glb"
-          halo="43,127,255"
+          src="/models/temple-japonais.glb"
+          halo="106,53,242"
           coeur="255,90,31"
-          attente="chargement de la F1…"
+          attente="chargement du temple…"
+          pixelise
         />
       )}
     </div>
