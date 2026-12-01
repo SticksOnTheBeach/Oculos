@@ -9,3 +9,5 @@ export function hexToRgb(hex: string): Rgb {
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 }
 
+const round = (v: number, d = 2) => v.toFixed(d);
+
