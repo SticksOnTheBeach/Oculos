@@ -46,3 +46,29 @@ const DOMAIN_POSITIONS: Record<string, string> = {
   web: "lg:col-start-4 lg:row-start-2",
 };
 
+/**
+ * Quels coins arrondir sur chaque tuile, en grand écran seulement.
+ *
+ * Règle : un coin s'arrondit s'il donne sur le vide. Il reste carré dès qu'une
+ * autre tuile le touche — **de côté comme en diagonale**. Deux tuiles en
+ * diagonale ne partagent qu'un point, mais deux coins arrondis qui s'y
+ * rejoignent creusent un losange de fond bien visible.
+ *
+ *   rangée 1 : [ secu ] [ ····· ] [ systeme ] [ ····· ]
+ *   rangée 2 : [ apps ] [ embarque ] [ ····· ] [ web ]
+ *
+ * De côté : `secu`–`apps` (dessus/dessous), `apps`–`embarque` (gauche/droite).
+ * En diagonale : `secu`–`embarque`, `embarque`–`systeme`, `systeme`–`web`.
+ *
+ * Ne restent arrondis que les coins qui ne touchent rien : les deux du haut de
+ * `systeme`, le bas gauche d'`apps`, le bas droit d'`embarque`, et trois des
+ * quatre coins de `web`.
+ */
+const DOMAIN_CORNERS: Record<string, string> = {
+  secu: "lg:rounded-br-none lg:rounded-bl-none",
+  apps: "lg:rounded-tl-none lg:rounded-tr-none lg:rounded-br-none",
+  embarque: "lg:rounded-tl-none lg:rounded-tr-none lg:rounded-bl-none",
+  systeme: "lg:rounded-bl-none lg:rounded-br-none",
+  web: "lg:rounded-tl-none",
+};
+
