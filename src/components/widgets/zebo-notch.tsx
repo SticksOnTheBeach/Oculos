@@ -8,3 +8,6 @@ import {
 } from "@builder.io/qwik";
 import { profile } from "~/data/profile";
 
+type Onglet = "zebo" | "apps" | "ia" | "drop";
+type Cote = "right" | "left";
+
