@@ -16,3 +16,8 @@ Commandes : `npm run lint`, `npx tsc --noEmit -p tsconfig.json`,
 
 ### 1. `backdrop-filter` disparaît si on écrit le préfixe à la main
 
+Ne **jamais** doubler `backdrop-filter` avec `-webkit-backdrop-filter` dans un
+`@utility`. Lightning CSS y voit un doublon et ne garde que la préfixée, que
+Chrome ignore : il ne reste plus aucun flou. On déclare la standard seule, il
+ajoute le préfixe lui-même. (voir `glass` et `glass-dark` dans `global.css`)
+
